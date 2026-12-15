@@ -107,6 +107,26 @@ static void share_method_cb(FlMethodChannel* channel, FlMethodCall* call,
   fl_method_call_respond(call, response, nullptr);
 }
 
+// Asks every widget inside the view for a new size, which makes Flutter's
+// renderer find the window's surface again.
+static void queue_resize_all(GtkWidget* widget, gpointer) {
+  if (GTK_IS_CONTAINER(widget)) {
+    gtk_container_forall(GTK_CONTAINER(widget), queue_resize_all, nullptr);
+  } else {
+    gtk_widget_queue_resize(widget);
+  }
+}
+
+// A window hidden in the tray and shown again came back empty on Wayland:
+// GTK gives the shown window a new surface, and Flutter 3.50 attaches its
+// picture only when the size changes. Fixed in Flutter after 3.50.1
+// (flutter/flutter#197519); drop this once the app is built with that.
+static gboolean window_map_cb(GtkWidget* window, GdkEvent* event,
+                              FlView* view) {
+  queue_resize_all(GTK_WIDGET(view), nullptr);
+  return FALSE;
+}
+
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
   if (self->start_hidden) return;
@@ -211,6 +231,7 @@ static void my_application_activate(GApplication* application) {
   fl_view_set_background_color(view, &background_color);
   gtk_widget_show(GTK_WIDGET(view));
   gtk_container_add(GTK_CONTAINER(window), GTK_WIDGET(view));
+  g_signal_connect(window, "map-event", G_CALLBACK(window_map_cb), view);
 
   // Show the window when Flutter renders.
   // Requires the view to be realized so we can start rendering.
