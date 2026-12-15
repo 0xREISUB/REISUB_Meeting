@@ -625,6 +625,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get screenShareStartFailed => 'Could not start screen sharing.';
 
   @override
+  String get screenShareAudioUnavailable =>
+      'Your screen is shared without sound: this computer\'s audio could not be captured.';
+
+  @override
   String get invalidMessageData => 'The server returned invalid message data';
 
   @override
@@ -1319,4 +1323,65 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get callFullScreenLater => 'Later';
+
+  @override
+  String get annotationDraw => 'Draw on the screen';
+
+  @override
+  String get annotationPen => 'Pen';
+
+  @override
+  String get annotationEraser => 'Eraser';
+
+  @override
+  String get annotationColor => 'Pen colour';
+
+  @override
+  String get annotationLineWidth => 'Line width';
+
+  @override
+  String get annotationClearMine => 'Clear my drawings';
+
+  @override
+  String get annotationClearAll => 'Clear all drawings';
+
+  @override
+  String get annotationLetOthersDraw => 'Let others draw';
+
+  @override
+  String get annotationOthersMayDraw => 'Others can draw';
+
+  @override
+  String get annotationDone => 'Stop drawing';
+
+  @override
+  String get shareBarBackToMeeting => 'Back to the meeting';
+
+  @override
+  String get shareBarOpen => 'Sharing bar';
+
+  @override
+  String get shareBarMove => 'Drag to move';
+
+  @override
+  String get shareBarVisibleToOthers =>
+      'Others can see this bar while your whole screen is shared.';
+
+  @override
+  String get computerAudioOn => 'Stop sharing computer audio';
+
+  @override
+  String get computerAudioOff => 'Share computer audio';
+
+  @override
+  String get computerAudioUnavailable => 'Computer audio could not be captured';
+
+  @override
+  String get muteMicrophone => 'Turn microphone off';
+
+  @override
+  String get turnCameraOn => 'Turn camera on';
+
+  @override
+  String get turnCameraOff => 'Turn camera off';
 }

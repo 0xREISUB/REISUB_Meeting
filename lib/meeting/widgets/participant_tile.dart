@@ -6,6 +6,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_webrtc/flutter_webrtc.dart' as rtc;
 import 'package:livekit_client/livekit_client.dart' hide ConnectionState;
+import 'package:v_meeting/meeting/annotation/annotation_layer.dart';
 import 'package:v_meeting/meeting/meeting_member.dart';
 import 'package:v_meeting/widgets/glass.dart';
 import 'package:v_meeting/social/user_avatar.dart';
@@ -15,11 +16,16 @@ class MeetingParticipantTile extends StatelessWidget {
   final bool isMain;
   final String? placeholder;
 
+  /// Laid exactly over the shown picture, such as drawings on a shared
+  /// screen.
+  final Widget? pictureOverlay;
+
   const MeetingParticipantTile({
     super.key,
     required this.member,
     this.isMain = false,
     this.placeholder,
+    this.pictureOverlay,
   });
 
   @override
@@ -52,6 +58,7 @@ class MeetingParticipantTile extends StatelessWidget {
               track: member.videoTrack!,
               key: ObjectKey(member.videoTrack),
               compact: !isMain,
+              pictureOverlay: pictureOverlay,
               // Tiles are 16:9 and cameras fill them. A shared screen is
               // never cropped, so nothing on it is lost.
               fit: member.isScreenShare
@@ -245,6 +252,7 @@ class MeetingVideoView extends StatefulWidget {
     required this.mirrorMode,
     this.compact = false,
     this.slowAfter = const Duration(seconds: 6),
+    this.pictureOverlay,
   });
 
   final VideoTrack track;
@@ -252,6 +260,10 @@ class MeetingVideoView extends StatefulWidget {
   final VideoViewMirrorMode mirrorMode;
   final bool compact;
   final Duration slowAfter;
+
+  /// Laid over the part of the view the picture fills, once its size is
+  /// known.
+  final Widget? pictureOverlay;
 
   @override
   State<MeetingVideoView> createState() => _MeetingVideoViewState();
@@ -263,6 +275,7 @@ class _MeetingVideoViewState extends State<MeetingVideoView> {
   final _renderer = rtc.RTCVideoRenderer();
   late final Future<void> _initialized = _renderer.initialize();
   bool _hasFrame = false;
+  Size _frameSize = Size.zero;
   bool _slow = false;
   Timer? _slowTimer;
 
@@ -277,9 +290,21 @@ class _MeetingVideoViewState extends State<MeetingVideoView> {
 
   void _onRendererChanged() {
     final value = _renderer.value;
-    if (_hasFrame || value.width <= 0 || value.height <= 0) return;
+    if (value.width <= 0 || value.height <= 0) return;
+    final turned = value.rotation == 90 || value.rotation == 270;
+    final size = turned
+        ? Size(value.height, value.width)
+        : Size(value.width, value.height);
+    if (_hasFrame && (widget.pictureOverlay == null || size == _frameSize)) {
+      return;
+    }
     _slowTimer?.cancel();
-    if (mounted) setState(() => _hasFrame = true);
+    if (mounted) {
+      setState(() {
+        _hasFrame = true;
+        _frameSize = size;
+      });
+    }
   }
 
   @override
@@ -318,6 +343,11 @@ class _MeetingVideoViewState extends State<MeetingVideoView> {
                 )
               : const SizedBox.shrink(),
         ),
+        if (widget.pictureOverlay != null && _hasFrame)
+          FittedPictureArea(
+            videoSize: _frameSize,
+            child: widget.pictureOverlay!,
+          ),
         if (!_hasFrame)
           ColoredBox(
             key: const ValueKey('video-loading'),

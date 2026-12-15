@@ -172,6 +172,7 @@ extension MeetingSessionJoining on MeetingSession {
         unawaited(sharing?.release(identity).catchError((Object _) {}));
       }
       _ownsScreenShare = false;
+      screenShareChoice = null;
     }
     unawaited(_stopScreenService());
     final roomId = _credentials?.roomId;

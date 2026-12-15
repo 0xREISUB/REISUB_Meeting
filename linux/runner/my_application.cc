@@ -19,9 +19,93 @@ struct _MyApplication {
   gboolean start_hidden;
   // Hands invite links from later starts to the running app.
   FlMethodChannel* links_channel;
+  // The sharing bar over the shared screen (lib/desktop/share_overlay.dart).
+  FlMethodChannel* share_channel;
 };
 
 G_DEFINE_TYPE(MyApplication, my_application, GTK_TYPE_APPLICATION)
+
+// Where clicks land on the window while it lies over the shared screen; the
+// rest reach the windows underneath. A null region takes every click.
+// Coordinates are the window's own, which Flutter's logical pixels are.
+static void set_interactive_region(GtkWindow* window, FlValue* rects) {
+  GdkWindow* gdk_window = gtk_widget_get_window(GTK_WIDGET(window));
+  if (gdk_window == nullptr) return;
+  if (rects == nullptr || fl_value_get_type(rects) != FL_VALUE_TYPE_LIST) {
+    gdk_window_input_shape_combine_region(gdk_window, nullptr, 0, 0);
+    return;
+  }
+  cairo_region_t* region = cairo_region_create();
+  for (size_t i = 0; i < fl_value_get_length(rects); i++) {
+    FlValue* rect = fl_value_get_list_value(rects, i);
+    if (fl_value_get_type(rect) != FL_VALUE_TYPE_LIST ||
+        fl_value_get_length(rect) != 4) {
+      continue;
+    }
+    double values[4];
+    for (size_t j = 0; j < 4; j++) {
+      FlValue* value = fl_value_get_list_value(rect, j);
+      values[j] = fl_value_get_type(value) == FL_VALUE_TYPE_FLOAT
+                      ? fl_value_get_float(value)
+                      : fl_value_get_type(value) == FL_VALUE_TYPE_INT
+                            ? static_cast<double>(fl_value_get_int(value))
+                            : 0.0;
+    }
+    const int left = static_cast<int>(values[0]);
+    const int top = static_cast<int>(values[1]);
+    cairo_rectangle_int_t area = {
+        left, top, static_cast<int>(values[0] + values[2] + 0.999) - left,
+        static_cast<int>(values[1] + values[3] + 0.999) - top};
+    cairo_region_union_rectangle(region, &area);
+  }
+  gdk_window_input_shape_combine_region(gdk_window, region, 0, 0);
+  cairo_region_destroy(region);
+}
+
+static void share_method_cb(FlMethodChannel* channel, FlMethodCall* call,
+                            gpointer user_data) {
+  MyApplication* self = MY_APPLICATION(user_data);
+  const gchar* method = fl_method_call_get_name(call);
+  g_autoptr(FlMethodResponse) response = nullptr;
+  if (g_strcmp0(method, "setInteractiveRegion") == 0) {
+    if (self->window != nullptr) {
+      FlValue* args = fl_method_call_get_args(call);
+      set_interactive_region(
+          self->window,
+          args != nullptr && fl_value_get_type(args) == FL_VALUE_TYPE_LIST
+              ? args
+              : nullptr);
+    }
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else if (g_strcmp0(method, "setExcludedFromCapture") == 0) {
+    // Linux has no way to keep a window out of a screen capture.
+    g_autoptr(FlValue) result = fl_value_new_bool(FALSE);
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(result));
+  } else if (g_strcmp0(method, "setTransparent") == 0) {
+    // The window is see-through already where it can be (Wayland): this
+    // only takes its shadow away, so the sharing bar shows alone.
+    FlValue* args = fl_method_call_get_args(call);
+    gboolean on = args != nullptr &&
+                  fl_value_get_type(args) == FL_VALUE_TYPE_BOOL &&
+                  fl_value_get_bool(args);
+    if (self->window != nullptr) {
+      GtkStyleContext* style =
+          gtk_widget_get_style_context(GTK_WIDGET(self->window));
+      if (on) {
+        gtk_style_context_add_class(style, "reisub-sharing");
+      } else {
+        gtk_style_context_remove_class(style, "reisub-sharing");
+      }
+    }
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else if (g_strcmp0(method, "moveToScreen") == 0) {
+    // Wayland lets no app place its window on a monitor.
+    response = FL_METHOD_RESPONSE(fl_method_success_response_new(nullptr));
+  } else {
+    response = FL_METHOD_RESPONSE(fl_method_not_implemented_response_new());
+  }
+  fl_method_call_respond(call, response, nullptr);
+}
 
 // Called when first Flutter frame received.
 static void first_frame_cb(MyApplication* self, FlView* view) {
@@ -99,7 +183,9 @@ static void my_application_activate(GApplication* application) {
     gtk_css_provider_load_from_data(
         css,
         "window, window.background { background-color: transparent; }"
-        "decoration { border-radius: 12px; }",
+        "decoration { border-radius: 12px; }"
+        "window.reisub-sharing decoration {"
+        "  box-shadow: none; border-radius: 0; margin: 0; }",
         -1, nullptr);
     gtk_style_context_add_provider_for_screen(
         window_screen, GTK_STYLE_PROVIDER(css),
@@ -138,6 +224,11 @@ static void my_application_activate(GApplication* application) {
   self->links_channel = fl_method_channel_new(
       fl_engine_get_binary_messenger(fl_view_get_engine(view)),
       "reisub_meeting/links", FL_METHOD_CODEC(codec));
+  self->share_channel = fl_method_channel_new(
+      fl_engine_get_binary_messenger(fl_view_get_engine(view)),
+      "reisub_meeting/share_overlay", FL_METHOD_CODEC(codec));
+  fl_method_channel_set_method_call_handler(self->share_channel,
+                                            share_method_cb, self, nullptr);
 
   gtk_widget_grab_focus(GTK_WIDGET(view));
 }
@@ -204,6 +295,7 @@ static void my_application_dispose(GObject* object) {
   MyApplication* self = MY_APPLICATION(object);
   g_clear_pointer(&self->dart_entrypoint_arguments, g_strfreev);
   g_clear_object(&self->links_channel);
+  g_clear_object(&self->share_channel);
   G_OBJECT_CLASS(my_application_parent_class)->dispose(object);
 }
 

@@ -137,6 +137,7 @@ class _ScreenSourcePickerState extends State<ScreenSourcePicker> {
         sourceId: id,
         shareAudio:
             widget.audioSupport != SystemAudioSupport.none && _shareAudio,
+        isWindow: _type == rtc.SourceType.Window,
       ),
     );
   }

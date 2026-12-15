@@ -92,6 +92,8 @@ extension MeetingSessionModeration on MeetingSession {
     try {
       await room.localParticipant?.setScreenShareEnabled(false);
       _ownsScreenShare = false;
+      screenShareChoice = null;
+      _updateAnnotationSharer();
       await _stopScreenService();
       if (identity != null) await sharing?.release(identity);
     } catch (error) {
@@ -102,6 +104,35 @@ extension MeetingSessionModeration on MeetingSession {
         _changed();
       }
     }
+  }
+
+  /// Whether the computer's audio goes out with the shared screen; null
+  /// when it is not being captured.
+  bool? get computerAudioShared {
+    if (!isSharingScreen) return null;
+    final publication = room.localParticipant?.getTrackPublicationBySource(
+      TrackSource.screenShareAudio,
+    );
+    return publication == null ? null : !publication.muted;
+  }
+
+  /// Turns the computer's audio in the shared screen on or off. The track
+  /// keeps running: stopping it would restart it as a microphone.
+  Future<void> setComputerAudioShared(bool on) async {
+    final publication = room.localParticipant?.getTrackPublicationBySource(
+      TrackSource.screenShareAudio,
+    );
+    if (publication == null || !isSharingScreen) return;
+    try {
+      if (on) {
+        await publication.unmute(stopOnMute: false);
+      } else {
+        await publication.mute(stopOnMute: false);
+      }
+    } catch (error) {
+      if (!_inactive) _ui.showMessage(error);
+    }
+    if (!_disposed) _changed();
   }
 
   Future<void> toggleScreenShare() async {
@@ -141,14 +172,10 @@ extension MeetingSessionModeration on MeetingSession {
       if (_inactive) return;
       // Browsers offer their own "share audio" choice.
       final shareAudio = choice?.shareAudio ?? kIsWeb;
-      final publication = await local.setScreenShareEnabled(
-        true,
-        captureScreenAudio: shareAudio,
-        screenShareCaptureOptions: ScreenShareCaptureOptions(
-          sourceId: choice?.sourceId,
-          maxFrameRate: 15,
-          captureScreenAudio: shareAudio,
-        ),
+      final publication = await platform.publishScreenShare(
+        local,
+        sourceId: choice?.sourceId,
+        shareAudio: shareAudio,
       );
       if (publication == null) {
         throw const MeetingApiException.localized(
@@ -160,7 +187,16 @@ extension MeetingSessionModeration on MeetingSession {
         return;
       }
       _ownsScreenShare = true;
+      screenShareChoice = choice;
       reserved = false;
+      _updateAnnotationSharer();
+      // Desktops share on without sound when the computer's audio cannot be
+      // captured; say so, as the user asked for it.
+      if ((choice?.shareAudio ?? false) && computerAudioShared == null) {
+        _ui.showMessage(
+          const AppException.localized(AppError.screenShareAudioUnavailable),
+        );
+      }
     } catch (error) {
       if (!_inactive) _ui.showMessage(error);
     } finally {

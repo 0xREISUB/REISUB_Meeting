@@ -1,6 +1,7 @@
 import 'package:v_meeting/l10n/app_localizations.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:v_meeting/meeting/annotation/annotation_board.dart';
 import 'package:v_meeting/meeting/meeting_member.dart';
 import 'package:v_meeting/meeting/widgets/floating_members.dart';
 import 'package:v_meeting/meeting/widgets/meeting_tap_listener.dart';
@@ -15,6 +16,12 @@ class MeetingVideoLayout extends StatefulWidget {
   final VoidCallback? onMainPageTap;
   final VoidCallback? onStopScreenShare;
 
+  /// Drawings on a shared screen; null shows none.
+  final AnnotationController? annotations;
+
+  /// Turns the window back into the sharing bar; null hides the button.
+  final VoidCallback? onOpenShareBar;
+
   const MeetingVideoLayout({
     super.key,
     required this.members,
@@ -22,6 +29,8 @@ class MeetingVideoLayout extends StatefulWidget {
     this.connecting = false,
     this.onMainPageTap,
     this.onStopScreenShare,
+    this.annotations,
+    this.onOpenShareBar,
   });
 
   @override
@@ -101,7 +110,27 @@ class _MeetingVideoLayoutState extends State<MeetingVideoLayout> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    widget.annotations?.addListener(_onAnnotationsChanged);
+    _drawing =
+        (widget.annotations?.tool ?? AnnotationTool.none) !=
+        AnnotationTool.none;
+  }
+
+  /// Whether the pen or eraser is in hand on the shared screen.
+  bool _drawing = false;
+
+  void _onAnnotationsChanged() {
+    final drawing =
+        (widget.annotations?.tool ?? AnnotationTool.none) !=
+        AnnotationTool.none;
+    if (drawing != _drawing && mounted) setState(() => _drawing = drawing);
+  }
+
+  @override
   void dispose() {
+    widget.annotations?.removeListener(_onAnnotationsChanged);
     _controller.dispose();
     super.dispose();
   }
@@ -117,6 +146,11 @@ class _MeetingVideoLayoutState extends State<MeetingVideoLayout> {
   @override
   void didUpdateWidget(covariant MeetingVideoLayout oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.annotations, widget.annotations)) {
+      oldWidget.annotations?.removeListener(_onAnnotationsChanged);
+      widget.annotations?.addListener(_onAnnotationsChanged);
+      _onAnnotationsChanged();
+    }
     if (oldWidget.mainMember.id != widget.mainMember.id &&
         !oldWidget.mainMember.isScreenShare) {
       _previousMainId = oldWidget.mainMember.id;
@@ -160,7 +194,7 @@ class _MeetingVideoLayoutState extends State<MeetingVideoLayout> {
           // Pages swipe with a finger and with a two-finger touchpad swipe,
           // at any window size. Removing the scroll physics also cancels a
           // page drag that the first finger of a pinch may have started.
-          physics: _zoomed || _pinching
+          physics: _zoomed || _pinching || _drawing
               ? const NeverScrollableScrollPhysics()
               : const PageScrollPhysics(),
           onPageChanged: (page) => setState(() => _page = page),
@@ -220,11 +254,19 @@ class _MeetingVideoLayoutState extends State<MeetingVideoLayout> {
                 if (value != _zoomed) setState(() => _zoomed = value);
               },
               zoomRelay: _zoomRelay,
+              annotations: widget.annotations,
               overlay: showStopShare || isWide
                   ? Row(
                       mainAxisSize: MainAxisSize.min,
                       spacing: 8,
                       children: [
+                        if (showStopShare && widget.onOpenShareBar != null)
+                          FilledButton.tonalIcon(
+                            key: const ValueKey('open-share-bar'),
+                            onPressed: widget.onOpenShareBar,
+                            icon: const Icon(Icons.close_fullscreen_rounded),
+                            label: Text(l10n.shareBarOpen),
+                          ),
                         if (showStopShare)
                           FilledButton.icon(
                             onPressed: widget.onStopScreenShare,

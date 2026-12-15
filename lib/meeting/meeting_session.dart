@@ -8,6 +8,7 @@ import 'package:livekit_client/livekit_client.dart' hide TimeoutException;
 import 'package:v_meeting/app/invite.dart';
 import 'package:v_meeting/auth/server_config.dart';
 import 'package:v_meeting/l10n/localized_error.dart';
+import 'package:v_meeting/meeting/annotation/annotation_board.dart';
 import 'package:v_meeting/meeting/meeting_api.dart';
 import 'package:v_meeting/meeting/meeting_chat.dart';
 import 'package:v_meeting/meeting/meeting_connection.dart';
@@ -23,6 +24,7 @@ import 'package:v_meeting/settings/device_test_screen.dart';
 import 'package:v_meeting/settings/media_preferences.dart';
 import 'package:v_meeting/settings/meeting_preferences.dart';
 
+part 'meeting_session_annotation.dart';
 part 'meeting_session_joining.dart';
 part 'meeting_session_media.dart';
 part 'meeting_session_moderation.dart';
@@ -90,7 +92,11 @@ class MeetingSession extends ChangeNotifier {
         if (event.participant is LocalParticipant) {
           _onLocalPermissionsChanged(event.permissions);
         }
-      });
+      })
+      ..on<DataReceivedEvent>(_onAnnotationData)
+      ..on<ParticipantConnectedEvent>(
+        (event) => annotations.sendStateTo(event.participant.identity),
+      );
     entryGate = MeetingEntryGate(
       enabled: showEntryGate && credentials != null,
       connection: connection,
@@ -137,6 +143,12 @@ class MeetingSession extends ChangeNotifier {
   MeetingChatController? chat;
   RoomRealtime? realtime;
   final media = MeetingMedia();
+
+  /// Drawings on the shared screen; see [MeetingSessionAnnotation].
+  late final annotations = AnnotationController(
+    send: _sendAnnotation,
+    localIdentity: () => room.localParticipant?.identity ?? '',
+  );
 
   RoomCredentials? _credentials;
   RoomCredentials? get credentials => _credentials;
@@ -193,6 +205,9 @@ class MeetingSession extends ChangeNotifier {
 
   bool changingScreenShare = false;
   bool _ownsScreenShare = false;
+
+  /// What this desktop chose to share, while it shares.
+  ScreenShareChoice? screenShareChoice;
   bool _screenServiceRunning = false;
 
   MeetingDeviceTest? _deviceTest;
@@ -254,6 +269,7 @@ class MeetingSession extends ChangeNotifier {
       unawaited(stopScreenShare());
     }
     _updateSpeakerFocus();
+    _updateAnnotationSharer();
     mainMemberId = mainMember(members()).id;
     notifyListeners();
   }
@@ -296,6 +312,7 @@ class MeetingSession extends ChangeNotifier {
         unawaited(stopScreenShare());
       }
     }
+    _updateAnnotationSharer();
     notifyListeners();
   }
 
@@ -317,6 +334,7 @@ class MeetingSession extends ChangeNotifier {
       ..dispose();
     room.removeListener(_onRoomChanged);
     unawaited(_roomEvents.dispose());
+    annotations.dispose();
     chat
       ?..removeListener(notifyListeners)
       ..dispose();

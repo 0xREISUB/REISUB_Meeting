@@ -80,6 +80,17 @@ class TestLocal implements LocalParticipant {
   final cameraDevices = <String?>[];
   final publications = <TrackSource, LocalTrackPublication>{};
   final removed = <String>[];
+
+  /// Data packets sent: their bytes, topic and recipients.
+  final published = <(List<int>, String?, List<String>?)>[];
+
+  @override
+  Future<void> publishData(
+    List<int> data, {
+    bool? reliable,
+    List<String>? destinationIdentities,
+    String? topic,
+  }) async => published.add((data, topic, destinationIdentities));
   @override
   UnmodifiableMapView<String, String> get attributes =>
       UnmodifiableMapView(values);

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
+import 'package:v_meeting/desktop/share_overlay.dart';
 import 'package:v_meeting/app/window_controls.dart';
 import 'package:v_meeting/l10n/app_localizations.dart';
 import 'package:v_meeting/widgets/glass.dart' show glassMuted;
@@ -106,53 +107,65 @@ class _AutoHideTitleBarState extends State<AutoHideTitleBar>
 
   @override
   Widget build(BuildContext context) {
+    // The sharing bar has no title bar: the window is the bar, or a
+    // see-through cover over the screen.
+    return ValueListenableBuilder<bool>(
+      valueListenable: ShareWindow.active,
+      child: widget.child,
+      builder: (context, sharing, child) => _build(child!, sharing),
+    );
+  }
+
+  Widget _build(Widget child, bool sharing) {
     return Stack(
       children: [
-        widget.child,
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 0,
-          height: AutoHideTitleBar.triggerHeight,
-          child: MouseRegion(
-            key: const ValueKey('title-bar-trigger'),
-            opaque: false,
-            onEnter: (_) => _show(),
-            onHover: (_) {
-              if (!_shown) _show();
-            },
+        child,
+        if (!sharing) ...[
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            height: AutoHideTitleBar.triggerHeight,
+            child: MouseRegion(
+              key: const ValueKey('title-bar-trigger'),
+              opaque: false,
+              onEnter: (_) => _show(),
+              onHover: (_) {
+                if (!_shown) _show();
+              },
+            ),
           ),
-        ),
-        Positioned(
-          left: 0,
-          right: 0,
-          top: 0,
-          height: AutoHideTitleBar.height,
-          child: IgnorePointer(
-            ignoring: !_shown,
-            child: SlideTransition(
-              position: _offset,
-              child: RepaintBoundary(
-                child: MouseRegion(
-                  key: const ValueKey('title-bar'),
-                  onEnter: (_) => _enterBar(),
-                  onExit: (_) => _leaveBar(),
-                  child: _TitleBar(
-                    title: widget.title,
-                    maximized: _maximized,
-                    onDrag: widget.controls.startDragging,
-                    onMinimize: () {
-                      _hide();
-                      widget.controls.minimize();
-                    },
-                    onToggleMaximize: _toggleMaximize,
-                    onClose: widget.controls.close,
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 0,
+            height: AutoHideTitleBar.height,
+            child: IgnorePointer(
+              ignoring: !_shown,
+              child: SlideTransition(
+                position: _offset,
+                child: RepaintBoundary(
+                  child: MouseRegion(
+                    key: const ValueKey('title-bar'),
+                    onEnter: (_) => _enterBar(),
+                    onExit: (_) => _leaveBar(),
+                    child: _TitleBar(
+                      title: widget.title,
+                      maximized: _maximized,
+                      onDrag: widget.controls.startDragging,
+                      onMinimize: () {
+                        _hide();
+                        widget.controls.minimize();
+                      },
+                      onToggleMaximize: _toggleMaximize,
+                      onClose: widget.controls.close,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-        ),
+        ],
       ],
     );
   }

@@ -43,10 +43,17 @@ enum SystemAudioSupport {
 
 /// What the user picked in the screen picker.
 class ScreenShareChoice {
-  const ScreenShareChoice({required this.sourceId, required this.shareAudio});
+  const ScreenShareChoice({
+    required this.sourceId,
+    required this.shareAudio,
+    this.isWindow = false,
+  });
 
   final String sourceId;
   final bool shareAudio;
+
+  /// Whether one window is shared rather than a whole screen.
+  final bool isWindow;
 }
 
 /// Text for an Android foreground-service notification.
@@ -77,6 +84,54 @@ class MeetingPlatform {
 
   /// Lists screens and windows on desktop platforms.
   rtc.DesktopCapturer get desktopCapturer => rtc.desktopCapturer;
+
+  /// Publishes the shared screen and returns the video's publication.
+  ///
+  /// Where computer audio can be captured it always is, and is published
+  /// muted when [shareAudio] is off, so it can be turned on during the share
+  /// without restarting it. Elsewhere audio comes only when asked for.
+  Future<LocalTrackPublication?> publishScreenShare(
+    LocalParticipant local, {
+    String? sourceId,
+    required bool shareAudio,
+  }) async {
+    final options = ScreenShareCaptureOptions(
+      sourceId: sourceId,
+      maxFrameRate: 15,
+      captureScreenAudio: shareAudio,
+    );
+    if (systemAudioSupport == SystemAudioSupport.none) {
+      return local.setScreenShareEnabled(
+        true,
+        captureScreenAudio: shareAudio,
+        screenShareCaptureOptions: options,
+      );
+    }
+    final tracks = await LocalVideoTrack.createScreenShareTracksWithAudio(
+      options,
+    );
+    LocalTrackPublication? video;
+    try {
+      for (final track in tracks.whereType<LocalVideoTrack>()) {
+        video = await local.publishVideoTrack(track);
+      }
+      for (final track in tracks.whereType<LocalAudioTrack>()) {
+        if (!shareAudio) {
+          // A track only goes quiet once it runs: started here, it is
+          // published already muted and nothing is heard in between.
+          await track.start();
+          await track.mute(stopOnMute: false);
+        }
+        await local.publishAudioTrack(track);
+      }
+    } catch (_) {
+      for (final track in tracks) {
+        await track.stop();
+      }
+      rethrow;
+    }
+    return video;
+  }
 
   /// Asks for everything the meeting needs before it connects, one prompt
   /// after another. Prompts that open while the meeting is connecting, or

@@ -11,6 +11,7 @@ enum AppError {
   missingMeetingDetails,
   mediaRequiresHttps,
   screenShareStartFailed,
+  screenShareAudioUnavailable,
   serverSettingsSaveFailed,
   subscriptionFailed,
   meetingJoinFailed,
@@ -61,6 +62,7 @@ class AppException implements Exception {
     AppError.missingMeetingDetails => l10n.missingMeetingDetails,
     AppError.mediaRequiresHttps => l10n.mediaRequiresHttps,
     AppError.screenShareStartFailed => l10n.screenShareStartFailed,
+    AppError.screenShareAudioUnavailable => l10n.screenShareAudioUnavailable,
     AppError.serverSettingsSaveFailed => l10n.serverSettingsSaveFailed,
     AppError.subscriptionFailed => l10n.subscriptionFailed(details.toString()),
     AppError.meetingJoinFailed => l10n.meetingJoinFailed(

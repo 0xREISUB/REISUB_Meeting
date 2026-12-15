@@ -1208,6 +1208,12 @@ abstract class AppLocalizations {
   /// **'Could not start screen sharing.'**
   String get screenShareStartFailed;
 
+  /// No description provided for @screenShareAudioUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Your screen is shared without sound: this computer\'s audio could not be captured.'**
+  String get screenShareAudioUnavailable;
+
   /// No description provided for @invalidMessageData.
   ///
   /// In en, this message translates to:
@@ -2365,6 +2371,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Later'**
   String get callFullScreenLater;
+
+  /// No description provided for @annotationDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw on the screen'**
+  String get annotationDraw;
+
+  /// No description provided for @annotationPen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pen'**
+  String get annotationPen;
+
+  /// No description provided for @annotationEraser.
+  ///
+  /// In en, this message translates to:
+  /// **'Eraser'**
+  String get annotationEraser;
+
+  /// No description provided for @annotationColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Pen colour'**
+  String get annotationColor;
+
+  /// No description provided for @annotationLineWidth.
+  ///
+  /// In en, this message translates to:
+  /// **'Line width'**
+  String get annotationLineWidth;
+
+  /// No description provided for @annotationClearMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear my drawings'**
+  String get annotationClearMine;
+
+  /// No description provided for @annotationClearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear all drawings'**
+  String get annotationClearAll;
+
+  /// No description provided for @annotationLetOthersDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Let others draw'**
+  String get annotationLetOthersDraw;
+
+  /// No description provided for @annotationOthersMayDraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Others can draw'**
+  String get annotationOthersMayDraw;
+
+  /// No description provided for @annotationDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop drawing'**
+  String get annotationDone;
+
+  /// No description provided for @shareBarBackToMeeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the meeting'**
+  String get shareBarBackToMeeting;
+
+  /// No description provided for @shareBarOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing bar'**
+  String get shareBarOpen;
+
+  /// No description provided for @shareBarMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag to move'**
+  String get shareBarMove;
+
+  /// No description provided for @shareBarVisibleToOthers.
+  ///
+  /// In en, this message translates to:
+  /// **'Others can see this bar while your whole screen is shared.'**
+  String get shareBarVisibleToOthers;
+
+  /// No description provided for @computerAudioOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop sharing computer audio'**
+  String get computerAudioOn;
+
+  /// No description provided for @computerAudioOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Share computer audio'**
+  String get computerAudioOff;
+
+  /// No description provided for @computerAudioUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Computer audio could not be captured'**
+  String get computerAudioUnavailable;
+
+  /// No description provided for @muteMicrophone.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn microphone off'**
+  String get muteMicrophone;
+
+  /// No description provided for @turnCameraOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn camera on'**
+  String get turnCameraOn;
+
+  /// No description provided for @turnCameraOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn camera off'**
+  String get turnCameraOff;
 }
 
 class _AppLocalizationsDelegate

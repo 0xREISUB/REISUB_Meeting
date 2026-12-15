@@ -624,6 +624,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get screenShareStartFailed => 'Ekran paylaşımı başlatılamadı.';
 
   @override
+  String get screenShareAudioUnavailable =>
+      'Ekranınız sessiz paylaşılıyor: bu bilgisayarın sesi yakalanamadı.';
+
+  @override
   String get invalidMessageData => 'Sunucudan geçersiz mesaj verisi alındı';
 
   @override
@@ -1302,4 +1306,65 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get callFullScreenLater => 'Sonra';
+
+  @override
+  String get annotationDraw => 'Ekrana çiz';
+
+  @override
+  String get annotationPen => 'Kalem';
+
+  @override
+  String get annotationEraser => 'Silgi';
+
+  @override
+  String get annotationColor => 'Kalem rengi';
+
+  @override
+  String get annotationLineWidth => 'Çizgi kalınlığı';
+
+  @override
+  String get annotationClearMine => 'Çizimlerimi sil';
+
+  @override
+  String get annotationClearAll => 'Tüm çizimleri sil';
+
+  @override
+  String get annotationLetOthersDraw => 'Diğerleri çizebilsin';
+
+  @override
+  String get annotationOthersMayDraw => 'Diğerleri çizebiliyor';
+
+  @override
+  String get annotationDone => 'Çizimi bitir';
+
+  @override
+  String get shareBarBackToMeeting => 'Toplantıya dön';
+
+  @override
+  String get shareBarOpen => 'Paylaşım çubuğu';
+
+  @override
+  String get shareBarMove => 'Taşımak için sürükleyin';
+
+  @override
+  String get shareBarVisibleToOthers =>
+      'Tüm ekranınız paylaşılırken bu çubuğu diğerleri de görür.';
+
+  @override
+  String get computerAudioOn => 'Bilgisayar sesini paylaşmayı durdur';
+
+  @override
+  String get computerAudioOff => 'Bilgisayar sesini paylaş';
+
+  @override
+  String get computerAudioUnavailable => 'Bilgisayar sesi yakalanamadı';
+
+  @override
+  String get muteMicrophone => 'Mikrofonu kapat';
+
+  @override
+  String get turnCameraOn => 'Kamerayı aç';
+
+  @override
+  String get turnCameraOff => 'Kamerayı kapat';
 }

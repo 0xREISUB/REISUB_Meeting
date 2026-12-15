@@ -1,6 +1,10 @@
 import 'package:v_meeting/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:v_meeting/meeting/annotation/annotation_board.dart';
+import 'package:v_meeting/meeting/annotation/annotation_layer.dart';
+import 'package:v_meeting/meeting/annotation/annotation_tools.dart';
 import 'package:v_meeting/meeting/meeting_member.dart';
+import 'package:v_meeting/widgets/glass.dart';
 import 'package:v_meeting/meeting/widgets/participant_tile.dart';
 
 class ScreenZoomRelay {
@@ -20,6 +24,7 @@ class MeetingMainVideo extends StatefulWidget {
     this.overlay,
     this.floating,
     this.fillArea = false,
+    this.annotations,
   });
   final MemberEntry member;
   final bool connecting;
@@ -40,6 +45,9 @@ class MeetingMainVideo extends StatefulWidget {
   /// Delivers pinches that the surrounding layout detected.
   final ScreenZoomRelay? zoomRelay;
 
+  /// Drawings on a shared screen; null shows none.
+  final AnnotationController? annotations;
+
   @override
   State<MeetingMainVideo> createState() => _MeetingMainVideoState();
 }
@@ -53,10 +61,17 @@ class _MeetingMainVideoState extends State<MeetingMainVideo> {
 
   bool _viewerPinching = false;
 
+  /// Whether the drawing tools are open over the shared screen.
+  bool _toolsOpen = false;
+
+  bool get _drawing =>
+      widget.member.isScreenShare &&
+      (widget.annotations?.tool ?? AnnotationTool.none) != AnnotationTool.none;
+
   /// Applies a pinch reported by [ScreenZoomRelay], unless InteractiveViewer
   /// already won the gesture and is zooming itself.
   void _applyPinch(double factor, Offset globalFocal) {
-    if (!widget.member.isScreenShare || _viewerPinching) return;
+    if (!widget.member.isScreenShare || _viewerPinching || _drawing) return;
     final box = _frameKey.currentContext?.findRenderObject();
     if (box is! RenderBox || !box.hasSize) return;
     _transform.value = _scaledAround(
@@ -134,8 +149,66 @@ class _MeetingMainVideoState extends State<MeetingMainVideo> {
     super.dispose();
   }
 
+  void _closeTools() {
+    widget.annotations?.setTool(AnnotationTool.none);
+    setState(() => _toolsOpen = false);
+  }
+
+  /// A pen button, or the tools once it is pressed, at the top of a shared
+  /// screen for whoever may draw on it.
+  Widget? _annotationControls(BuildContext context) {
+    final annotations = widget.annotations;
+    if (annotations == null ||
+        !widget.member.isScreenShare ||
+        !annotations.canDraw) {
+      return null;
+    }
+    if (!_toolsOpen) {
+      return Tooltip(
+        message: AppLocalizations.of(context)!.annotationDraw,
+        child: GlassSurface(
+          radius: 22,
+          blur: true,
+          tint: glassSmoke,
+          child: IconButton(
+            key: const ValueKey('annotation-open'),
+            color: Colors.white,
+            onPressed: () {
+              annotations.setTool(AnnotationTool.pen);
+              setState(() => _toolsOpen = true);
+            },
+            icon: const Icon(Icons.draw_rounded),
+          ),
+        ),
+      );
+    }
+    return GlassSurface(
+      radius: 22,
+      blur: true,
+      tint: glassSmoke,
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+      child: AnnotationTools(controller: annotations, onDone: _closeTools),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final annotations = widget.annotations;
+    if (annotations == null) return _build(context);
+    return ListenableBuilder(
+      listenable: annotations,
+      builder: (context, _) {
+        if (_toolsOpen && !annotations.canDraw) _toolsOpen = false;
+        // The pen chosen elsewhere (the sharing bar) opens the tools here.
+        if (!_toolsOpen && _drawing && annotations.canDraw) _toolsOpen = true;
+        return _build(context);
+      },
+    );
+  }
+
+  Widget _build(BuildContext context) {
+    final drawing = _drawing;
+    final annotationControls = _annotationControls(context);
     return LayoutBuilder(
       builder: (context, constraints) {
         final area = constraints.biggest;
@@ -152,6 +225,10 @@ class _MeetingMainVideoState extends State<MeetingMainVideo> {
           placeholder: widget.connecting
               ? AppLocalizations.of(context)!.connecting
               : null,
+          pictureOverlay:
+              widget.member.isScreenShare && widget.annotations != null
+              ? AnnotationLayer(controller: widget.annotations!)
+              : null,
         );
         if (widget.member.isScreenShare) {
           content = InteractiveViewer(
@@ -159,7 +236,8 @@ class _MeetingMainVideoState extends State<MeetingMainVideo> {
             transformationController: _transform,
             minScale: 1,
             maxScale: _maxScale,
-            panEnabled: _zoomed,
+            panEnabled: _zoomed && !drawing,
+            scaleEnabled: !drawing,
             trackpadScrollCausesScale: true,
             onInteractionStart: (details) =>
                 _viewerPinching = details.pointerCount >= 2,
@@ -193,6 +271,20 @@ class _MeetingMainVideoState extends State<MeetingMainVideo> {
                   Positioned.fill(child: widget.floating!),
                 if (widget.overlay != null)
                   Positioned(right: 12, top: 12, child: widget.overlay!),
+                if (annotationControls != null)
+                  Positioned(
+                    left: 12,
+                    right: 12,
+                    bottom: 12,
+                    child: Align(
+                      alignment: Alignment.bottomLeft,
+                      // A narrow picture gets smaller tools, not cut ones.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: annotationControls,
+                      ),
+                    ),
+                  ),
               ],
             ),
           ),

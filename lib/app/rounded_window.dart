@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:v_meeting/desktop/share_overlay.dart';
 import 'package:window_manager/window_manager.dart';
 
 /// Rounds the corners of the app's window on Linux, whose window, with the
@@ -66,9 +67,16 @@ class _RoundedWindowState extends State<RoundedWindow> with WindowListener {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(_filling ? 0 : RoundedWindow.radius),
+    // The sharing bar covers the screen or is a small bar: no corners.
+    return ValueListenableBuilder<bool>(
+      valueListenable: ShareWindow.active,
       child: widget.child,
+      builder: (context, sharing, child) => ClipRRect(
+        borderRadius: BorderRadius.circular(
+          _filling || sharing ? 0 : RoundedWindow.radius,
+        ),
+        child: child,
+      ),
     );
   }
 }

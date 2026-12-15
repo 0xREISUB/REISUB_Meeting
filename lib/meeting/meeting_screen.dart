@@ -3,10 +3,12 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:v_meeting/desktop/share_overlay.dart';
 import 'package:v_meeting/home/home_screen.dart';
 import 'package:v_meeting/l10n/app_localizations.dart';
 import 'package:v_meeting/l10n/localized_error.dart';
 import 'package:v_meeting/social/realtime.dart' show realtimeConnectorProvider;
+import 'package:v_meeting/meeting/annotation/annotation_board.dart';
 import 'package:v_meeting/meeting/meeting_api.dart';
 import 'package:v_meeting/meeting/meeting_connection.dart';
 import 'package:v_meeting/meeting/meeting_display.dart';
@@ -14,6 +16,7 @@ import 'package:v_meeting/meeting/meeting_media.dart';
 import 'package:v_meeting/meeting/meeting_member.dart';
 import 'package:v_meeting/meeting/meeting_platform.dart';
 import 'package:v_meeting/meeting/meeting_session.dart';
+import 'package:v_meeting/meeting/widgets/share_control_bar.dart';
 import 'package:v_meeting/meeting/members_screen.dart';
 import 'package:v_meeting/meeting/widgets/meeting_banners.dart';
 import 'package:v_meeting/meeting/widgets/meeting_chat_sheet.dart';
@@ -74,6 +77,12 @@ class _MeetingScreenState extends ConsumerState<MeetingScreen>
   int _roomCodeRequests = 0;
   bool _exitDialogOpen = false;
 
+  /// The window as the sharing bar while this computer shares its screen.
+  final _shareWindow = ShareWindow();
+
+  /// Whether the user went back to the meeting during their share.
+  bool _meetingWhileSharing = false;
+
   AppLocalizations get _l10n => AppLocalizations.of(context)!;
 
   @override
@@ -99,6 +108,7 @@ class _MeetingScreenState extends ConsumerState<MeetingScreen>
       showEntryGate: !widget.skipJoiningScreen,
       realtimeConnector: ref.read(realtimeConnectorProvider),
     )..addListener(_onSessionChanged);
+    _session.annotations.addListener(_syncShareWindow);
     _scheduleControlsHide();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -164,7 +174,57 @@ class _MeetingScreenState extends ConsumerState<MeetingScreen>
     );
     // A new count from the server warns at once, not at the next tick.
     if (_session.timeLeft case final left?) _notices.updateTimeLeft(left);
+    _syncShareWindow();
     setState(() {});
+  }
+
+  /// Turns the window into the sharing bar when this desktop starts
+  /// sharing, and back when it stops or the user goes back to the meeting.
+  void _syncShareWindow() {
+    if (!ShareWindow.supported || !_session.platform.isDesktop) return;
+    final choice = _session.screenShareChoice;
+    final sharing = _session.isSharingScreen && choice != null;
+    if (!sharing) _meetingWhileSharing = false;
+    final drawing = _session.annotations.tool != AnnotationTool.none;
+    final want = !sharing || _meetingWhileSharing
+        ? ShareWindowMode.normal
+        : choice.isWindow ||
+              !ShareWindow.canCover ||
+              (ShareWindow.coversOnlyWhileDrawing && !drawing)
+        ? ShareWindowMode.bar
+        : ShareWindowMode.cover;
+    if (want == _shareWindow.mode || want == _wantedShareMode) return;
+    _wantedShareMode = want;
+    final change = want == ShareWindowMode.normal
+        ? _shareWindow.leave()
+        : _shareWindow.enter(want, screenId: choice?.sourceId);
+    unawaited(
+      change.then((_) {
+        // Drawings on a screen that is captured with them are in the
+        // shared picture already: the viewers paint none over it.
+        _session.annotations.setInPicture(
+          _shareWindow.mode == ShareWindowMode.cover &&
+              !_shareWindow.excludedFromCapture,
+        );
+        if (_wantedShareMode == want) _wantedShareMode = null;
+        if (mounted) setState(() {});
+        // Something changed meanwhile: catch up.
+        if (mounted) _syncShareWindow();
+      }),
+    );
+  }
+
+  /// The mode a change in progress is heading for.
+  ShareWindowMode? _wantedShareMode;
+
+  void _backToMeeting() {
+    _meetingWhileSharing = true;
+    _syncShareWindow();
+  }
+
+  void _openShareBar() {
+    _meetingWhileSharing = false;
+    _syncShareWindow();
   }
 
   /// Newcomers and the time limit, announced at the top.
@@ -497,6 +557,8 @@ class _MeetingScreenState extends ConsumerState<MeetingScreen>
       ..removeListener(_onNoticesChanged)
       ..dispose();
     _display.exit();
+    unawaited(_shareWindow.leave());
+    _session.annotations.removeListener(_syncShareWindow);
     _session
       ..removeListener(_onSessionChanged)
       ..dispose();
@@ -530,6 +592,19 @@ class _MeetingScreenState extends ConsumerState<MeetingScreen>
     final roomId = widget.credentials?.roomId;
     final isPhone = MediaQuery.sizeOf(context).shortestSide < 600;
 
+    if (_shareWindow.mode != ShareWindowMode.normal) {
+      return PopScope(
+        canPop: false,
+        onPopInvokedWithResult: _onBack,
+        child: SharingScreenView(
+          session: session,
+          window: _shareWindow,
+          onToggleMicrophone: _toggleMicrophone,
+          onBackToMeeting: _backToMeeting,
+        ),
+      );
+    }
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: _onBack,
@@ -555,6 +630,11 @@ class _MeetingScreenState extends ConsumerState<MeetingScreen>
                     onStopScreenShare: session.changingScreenShare
                         ? null
                         : session.stopScreenShare,
+                    annotations: session.annotations,
+                    onOpenShareBar:
+                        _meetingWhileSharing && session.isSharingScreen
+                        ? _openShareBar
+                        : null,
                   ),
                 ),
               ),
