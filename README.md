@@ -13,6 +13,7 @@
   <a href="#english">English</a> ·
   <a href="#türkçe">Türkçe</a> ·
   <a href="https://github.com/0xREISUB/REISUB_Meeting/releases">Downloads / İndir</a> ·
+  <a href="https://github.com/0xREISUB/REISUB_Meeting_Engine">Server / Sunucu</a> ·
   <a href="LICENSE">MIT License</a>
 </p>
 
@@ -116,6 +117,26 @@ The current amd64 package targets Ubuntu 24.04 / Zorin OS 18 libraries. See the
 
 In a browser, use HTTPS for camera and microphone access outside localhost.
 
+### Run your own server
+
+The server is a separate open-source project,
+[REISUB_Meeting_Engine](https://github.com/0xREISUB/REISUB_Meeting_Engine): a Go backend next to
+[LiveKit](https://livekit.io), which carries the audio and video. It keeps
+accounts, rooms, roles, chats, friends and teams, and can serve the web app
+and invite links. To try it on your own computer:
+
+```sh
+git clone https://github.com/0xREISUB/REISUB_Meeting_Engine.git
+cd REISUB_Meeting_Engine
+docker run --rm -d --name livekit-dev --network host \
+  livekit/livekit-server:v1.13.7 --dev --bind 0.0.0.0
+LIVEKIT_API_KEY=devkey LIVEKIT_API_SECRET=secret go run .
+```
+
+Then enter `http://localhost` and port `8080` in the app's server settings.
+The [server's README](https://github.com/0xREISUB/REISUB_Meeting_Engine#run-it-locally) covers macOS and Windows, phones
+on the same network, and the Docker deployment with PostgreSQL and HTTPS.
+
 ## Türkçe
 
 REISUB Meeting, bir REISUB Meeting sunucusuna bağlanarak görüntülü görüşme,
@@ -216,6 +237,27 @@ ve paket oluşturma ayrıntıları için [Linux paketleme rehberine](packaging/l
 
 Tarayıcıda localhost dışındaki bağlantılarda kamera ve mikrofon için HTTPS kullanın.
 
+### Kendi sunucunuzu kurun
+
+Sunucu ayrı bir açık kaynak projedir:
+[REISUB_Meeting_Engine](https://github.com/0xREISUB/REISUB_Meeting_Engine). Ses ve görüntüyü taşıyan
+[LiveKit](https://livekit.io) ile birlikte çalışan bir Go arka ucudur. Hesapları,
+odaları, rolleri, sohbetleri, arkadaşları ve takımları tutar; web uygulamasını
+ve davet bağlantılarını da yayınlayabilir. Kendi bilgisayarınızda denemek için:
+
+```sh
+git clone https://github.com/0xREISUB/REISUB_Meeting_Engine.git
+cd REISUB_Meeting_Engine
+docker run --rm -d --name livekit-dev --network host \
+  livekit/livekit-server:v1.13.7 --dev --bind 0.0.0.0
+LIVEKIT_API_KEY=devkey LIVEKIT_API_SECRET=secret go run .
+```
+
+Ardından uygulamanın sunucu ayarlarına `http://localhost` adresini ve `8080`
+portunu girin. macOS ve Windows'ta çalıştırma, aynı ağdaki telefonlar ve
+PostgreSQL ile HTTPS içeren Docker kurulumu için
+[sunucunun README'sine](https://github.com/0xREISUB/REISUB_Meeting_Engine#run-it-locally) bakın.
+
 ## Build from source / Kaynak koddan çalıştırma
 
 Use a Flutter SDK compatible with Dart 3.12 or later and the build tools for your
@@ -243,10 +285,10 @@ ister: `sudo apt install libayatana-appindicator3-dev`.
 Push notifications on Android need the Firebase project's
 `android/app/google-services.json`; without it the app builds and runs with
 push off. The server needs the project's service account key (see the
-server's README). / Android push bildirimleri Firebase projesinin
+[server's README](https://github.com/0xREISUB/REISUB_Meeting_Engine#push-notifications)). / Android push bildirimleri Firebase projesinin
 `android/app/google-services.json` dosyasını ister; dosya yoksa uygulama
 derlenir ve push kapalı çalışır. Sunucu da projenin hizmet hesabı anahtarını
-ister (sunucunun README'sine bakın).
+ister ([sunucunun README'sine](https://github.com/0xREISUB/REISUB_Meeting_Engine#push-notifications) bakın).
 
 ### Configuration / Yapılandırma
 
@@ -280,12 +322,13 @@ Build the web app with `python3 tool/build_web.py`: it runs
 `flutter build web --release` and fills the invite page
 (`build/web/invite/index.html`) from `app.env`. A plain `flutter build web`
 also works, but the invite page then hides its download and project links.
-Serve `build/web` from the meeting server (see the server's README). /
+Serve `build/web` from the meeting server (see the
+[server's README](https://github.com/0xREISUB/REISUB_Meeting_Engine#web-app-and-invite-links)). /
 Web uygulamasını `python3 tool/build_web.py` ile derleyin: araç
 `flutter build web --release` çalıştırır ve davet sayfasını `app.env`'deki
 değerlerle doldurur. Düz `flutter build web` de çalışır ama davet sayfası
 indirme ve proje bağlantılarını gizler. `build/web` klasörünü toplantı
-sunucusundan yayınlayın (sunucunun README'sine bakın).
+sunucusundan yayınlayın ([sunucunun README'sine](https://github.com/0xREISUB/REISUB_Meeting_Engine#web-app-and-invite-links) bakın).
 
 Invite links have the form `https://<host>/j/<room-code>`. "Open in app" uses
 `reisub-meeting://join/<room-code>?server=<server-url>`, so the app also learns
