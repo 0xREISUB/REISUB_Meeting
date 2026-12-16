@@ -91,10 +91,14 @@ void main() {
     expect(session.annotations.tool, AnnotationTool.pen);
     expect(find.byKey(const ValueKey('annotation-pen')), findsOneWidget);
 
-    // The sharer lets the others draw; it goes out on the data channel.
+    // The sharer lets the others draw; then it goes out on the data channel.
     await tester.tap(find.byKey(const ValueKey('annotation-let-others-draw')));
     await tester.pump();
     expect(session.annotations.board.viewersMayDraw, isTrue);
+    // The server was asked first: it decides who may send drawings.
+    expect((session.api as ModerationApi).drawingChanges, [
+      (local.identity, true),
+    ]);
     final (data, topic, _) = local.published.last;
     expect(topic, annotationTopic);
     expect(decodeAnnotation(data), {'t': 'open', 'v': true});

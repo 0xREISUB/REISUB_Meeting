@@ -180,6 +180,18 @@ class ModerationApi extends MeetingApi {
   @override
   Future<void> leaveRoom(String roomId) async => leaves++;
 
+  /// Who may draw on the shared screen, as the sharer asked the server.
+  final drawingChanges = <(String, bool)>[];
+  @override
+  Future<bool> setScreenShareDrawing(
+    String roomId,
+    String identity, {
+    required bool open,
+  }) async {
+    drawingChanges.add((identity, open));
+    return true;
+  }
+
   final permissionChanges = <(String, Set<MeetingPermission>)>[];
   @override
   Future<void> setParticipantPermissions({

@@ -5,10 +5,16 @@ import 'package:v_meeting/meeting/annotation/annotation_layer.dart';
 
 /// A device's drawing whose packets are kept instead of sent.
 class Device {
-  Device(this.identity) {
+  Device(
+    this.identity, {
+    Future<bool> Function(bool open)? allowViewers,
+    bool Function()? mayPublish,
+  }) {
     controller = AnnotationController(
       send: (message, {to}) => sent.add((message, to)),
       localIdentity: () => identity,
+      allowViewers: allowViewers,
+      mayPublish: mayPublish,
     );
   }
 
@@ -116,6 +122,61 @@ void main() {
       expect(board.stroke('s1')!.points, [const Offset(0, 1)]);
       expect(board.apply('sharer', {'t': 'begin', 'id': 's2'}), isFalse);
       expect(decodeAnnotation([0xff, 0x00]), isNull);
+    });
+  });
+
+  group('the server decides who may draw', () {
+    test('the others draw only once the server lets them', () async {
+      var serverSays = false;
+      final asked = <bool>[];
+      final sharer = Device(
+        'sharer',
+        allowViewers: (open) async {
+          asked.add(open);
+          return serverSays;
+        },
+      )..controller.setSharer('sharer');
+      expect(await sharer.controller.setViewersMayDraw(true), isFalse);
+      expect(sharer.controller.board.viewersMayDraw, isFalse);
+      expect(sharer.kinds, isNot(contains('open')));
+
+      serverSays = true;
+      expect(await sharer.controller.setViewersMayDraw(true), isTrue);
+      expect(asked, [true, true]);
+      expect(sharer.controller.board.viewersMayDraw, isTrue);
+      expect(sharer.kinds.last, 'open');
+    });
+
+    test('a viewer has no pen until the server lets it send', () {
+      var mayPublish = false;
+      final viewer = Device('viewer', mayPublish: () => mayPublish)
+        ..controller.setSharer('sharer');
+      viewer.controller.receive(
+        'sharer',
+        encodeAnnotation({'t': 'open', 'v': true}),
+      );
+      expect(viewer.controller.canDraw, isFalse);
+      mayPublish = true;
+      viewer.controller.permissionsChanged();
+      expect(viewer.controller.canDraw, isTrue);
+    });
+
+    test('what the sharer sends before the viewer knows them still counts', () {
+      final sharer = Device('sharer')..controller.setSharer('sharer');
+      sharer.controller
+        ..setViewersMayDraw(true)
+        ..setTool(AnnotationTool.pen)
+        ..begin(const Offset(0.5, 0.5))
+        ..end();
+      sharer.sent.clear();
+      sharer.controller.sendStateTo('viewer');
+
+      final viewer = Device('viewer');
+      sharer.deliverTo(viewer);
+      expect(viewer.controller.board.strokes, isEmpty);
+      viewer.controller.setSharer('sharer');
+      expect(viewer.controller.board.strokes, hasLength(1));
+      expect(viewer.controller.board.viewersMayDraw, isTrue);
     });
   });
 

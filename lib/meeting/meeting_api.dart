@@ -244,6 +244,23 @@ class MeetingApi {
   Future<MeetingState> stopScreenShare(String roomId, String identity) =>
       _sharingRequest(roomId, 'screen-share/stop', {'identity': identity});
 
+  /// Lets the others draw on the shared screen, or stops them: the server
+  /// gives them the right to send drawings. False when the server predates
+  /// this and leaves sending to everyone, as clients then decide alone.
+  Future<bool> setScreenShareDrawing(
+    String roomId,
+    String identity, {
+    required bool open,
+  }) async {
+    final result = await _send(
+      'POST',
+      '${_room(roomId)}/screen-share/drawing',
+      data: {'identity': identity, 'open': open},
+      missingRoute: true,
+    );
+    return !identical(result, _routeMissing);
+  }
+
   Future<MeetingState> _sharingRequest(
     String roomId,
     String action,
@@ -359,7 +376,15 @@ class MeetingApi {
   ///
   /// Uses the account session when logged in, otherwise a guest session that
   /// is created on first use and renewed once if the server rejects it.
-  Future<Object?> _send(String method, String path, {Object? data}) async {
+  /// What [_send] returns for a route an older server does not have.
+  static final _routeMissing = Object();
+
+  Future<Object?> _send(
+    String method,
+    String path, {
+    Object? data,
+    bool missingRoute = false,
+  }) async {
     final serverUrl = await _serverUrl();
     var session = await _session(serverUrl);
     for (var attempt = 0; ; attempt++) {
@@ -374,6 +399,12 @@ class MeetingApi {
         );
         return response.data;
       } on DioException catch (error) {
+        // An unknown route answers 404 without the API's JSON error.
+        if (missingRoute &&
+            error.response?.statusCode == 404 &&
+            error.response?.data is! Map) {
+          return _routeMissing;
+        }
         if (error.response?.statusCode == 401) {
           if (session.guest && attempt == 0) {
             await _forget(ServerConfig.clearGuestToken);

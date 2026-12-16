@@ -20,6 +20,21 @@ extension MeetingSessionAnnotation on MeetingSession {
     );
   }
 
+  /// The server decides who may send drawings; an older one lets everyone,
+  /// and then the sharer's word alone counts.
+  Future<bool> _letOthersDraw(bool open) async {
+    final roomId = _credentials?.roomId;
+    final identity = room.localParticipant?.identity;
+    if (roomId == null || identity == null) return false;
+    try {
+      await api.setScreenShareDrawing(roomId, identity, open: open);
+      return true;
+    } catch (error) {
+      developer.log('Could not change who may draw: $error');
+      return false;
+    }
+  }
+
   void _onAnnotationData(DataReceivedEvent event) {
     if (event.topic != annotationTopic || _inactive) return;
     final sender = event.participant?.identity ?? event.participantIdentity;

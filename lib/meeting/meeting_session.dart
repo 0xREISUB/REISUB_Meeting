@@ -91,6 +91,7 @@ class MeetingSession extends ChangeNotifier {
       ..on<ParticipantPermissionsUpdatedEvent>((event) {
         if (event.participant is LocalParticipant) {
           _onLocalPermissionsChanged(event.permissions);
+          annotations.permissionsChanged();
         }
       })
       ..on<DataReceivedEvent>(_onAnnotationData)
@@ -155,6 +156,9 @@ class MeetingSession extends ChangeNotifier {
   late final annotations = AnnotationController(
     send: _sendAnnotation,
     localIdentity: () => room.localParticipant?.identity ?? '',
+    allowViewers: _letOthersDraw,
+    mayPublish: () =>
+        room.localParticipant?.permissions.canPublishData ?? false,
   );
 
   RoomCredentials? _credentials;

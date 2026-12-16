@@ -203,7 +203,12 @@ typedef AnnotationSender = void Function(
 
 /// This device's drawing: its pen, what it sends and what it receives.
 class AnnotationController extends ChangeNotifier {
-  AnnotationController({required this.send, required this.localIdentity});
+  AnnotationController({
+    required this.send,
+    required this.localIdentity,
+    this.allowViewers,
+    this.mayPublish,
+  });
 
   /// How often points of a line being drawn are sent.
   static const flushEvery = Duration(milliseconds: 40);
@@ -213,7 +218,20 @@ class AnnotationController extends ChangeNotifier {
 
   final AnnotationSender send;
   final String Function() localIdentity;
+
+  /// Asks the server to let the others draw, or to stop them; false when it
+  /// would not. Null: nothing to ask.
+  final Future<bool> Function(bool open)? allowViewers;
+
+  /// Whether the server lets this device send drawings now; null: always.
+  final bool Function()? mayPublish;
   final board = AnnotationBoard();
+
+  /// Packets from someone not yet known as the sharer: the sharer sends
+  /// what is drawn the moment someone joins, perhaps before that device
+  /// has learnt who shares. Kept until it has.
+  final _early = <(DateTime, String, Map<String, Object?>)>[];
+  static const _earlyLimit = 4000;
 
   AnnotationTool _tool = AnnotationTool.none;
   int colorIndex = 0;
@@ -229,8 +247,11 @@ class AnnotationController extends ChangeNotifier {
   AnnotationTool get tool => canDraw ? _tool : AnnotationTool.none;
   Color get color => annotationColors[colorIndex];
 
-  /// Whether this device may draw on the screen being shared now.
-  bool get canDraw => board.mayDraw(localIdentity());
+  /// Whether this device may draw on the screen being shared now: the
+  /// sharer's rules, and the server's for the others.
+  bool get canDraw =>
+      board.mayDraw(localIdentity()) &&
+      (isSharer || (mayPublish?.call() ?? true));
 
   /// Whether this device is the one sharing its screen.
   bool get isSharer {
@@ -269,6 +290,12 @@ class AnnotationController extends ChangeNotifier {
     _cancelDrawing();
     board.setSharer(identity);
     _tool = AnnotationTool.none;
+    final early = List.of(_early);
+    _early.clear();
+    final since = DateTime.now().subtract(const Duration(seconds: 15));
+    for (final (at, sender, message) in early) {
+      if (sender == identity && at.isAfter(since)) board.apply(sender, message);
+    }
     // Asks the sharer for what is already drawn.
     if (identity != null && identity != localIdentity()) {
       send(const {'t': 'sync'}, to: [identity]);
@@ -368,11 +395,32 @@ class AnnotationController extends ChangeNotifier {
     _changed();
   }
 
-  /// The sharer lets the others draw, or stops them.
-  void setViewersMayDraw(bool value) {
+  bool _askingServer = false;
+
+  /// The sharer lets the others draw, or stops them: the server first, as
+  /// it decides who may send drawings; false when it would not.
+  Future<bool> setViewersMayDraw(bool value) async {
+    if (!isSharer || _askingServer) return false;
+    final ask = allowViewers;
+    if (ask != null) {
+      _askingServer = true;
+      try {
+        if (!await ask(value)) return false;
+      } finally {
+        _askingServer = false;
+      }
+      if (_disposed || !isSharer) return false;
+    }
     final message = {'t': 'open', 'v': value};
-    if (!board.apply(localIdentity(), message)) return;
+    if (!board.apply(localIdentity(), message)) return false;
     send(message);
+    _changed();
+    return true;
+  }
+
+  /// The server changed what this device may send.
+  void permissionsChanged() {
+    if (!canDraw) _cancelDrawing();
     _changed();
   }
 
@@ -395,6 +443,12 @@ class AnnotationController extends ChangeNotifier {
     if (message == null) return;
     if (message['t'] == 'sync') {
       if (isSharer) sendStateTo(sender);
+      return;
+    }
+    if (board.sharer == null) {
+      if (_early.length < _earlyLimit) {
+        _early.add((DateTime.now(), sender, message));
+      }
       return;
     }
     final wasAllowed = canDraw;
