@@ -18,6 +18,7 @@ import 'package:v_meeting/meeting/meeting_media.dart';
 import 'package:v_meeting/meeting/meeting_member.dart';
 import 'package:v_meeting/meeting/meeting_platform.dart';
 import 'package:v_meeting/meeting/meeting_sharing.dart';
+import 'package:v_meeting/meeting/participant_volumes.dart';
 import 'package:v_meeting/meeting/room_realtime.dart';
 import 'package:v_meeting/social/realtime.dart' show RealtimeConnector;
 import 'package:v_meeting/settings/device_test_screen.dart';
@@ -103,6 +104,9 @@ class MeetingSession extends ChangeNotifier {
       ..on<TrackSubscribedEvent>((event) {
         if (event.track is RemoteAudioTrack) {
           unawaited(platform.applySpeakerChoice());
+          unawaited(
+            volumes.applyTrack(event.participant.identity, event.track),
+          );
         }
       });
     entryGate = MeetingEntryGate(
@@ -153,6 +157,16 @@ class MeetingSession extends ChangeNotifier {
   final media = MeetingMedia();
 
   /// Drawings on the shared screen; see [MeetingSessionAnnotation].
+  /// How loud each person plays here; see [ParticipantVolumes].
+  final volumes = ParticipantVolumes()..load();
+
+  /// Sets how loud [identity] plays on this device, from 0 to 2.
+  Future<void> setMemberVolume(String identity, double volume) => volumes.set(
+    identity,
+    volume,
+    participant: room.remoteParticipants[identity],
+  );
+
   late final annotations = AnnotationController(
     send: _sendAnnotation,
     localIdentity: () => room.localParticipant?.identity ?? '',
@@ -346,6 +360,7 @@ class MeetingSession extends ChangeNotifier {
     room.removeListener(_onRoomChanged);
     unawaited(_roomEvents.dispose());
     annotations.dispose();
+    volumes.dispose();
     chat
       ?..removeListener(notifyListeners)
       ..dispose();

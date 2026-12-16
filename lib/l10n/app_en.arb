@@ -773,5 +773,7 @@
   "updateCheckFailed": "Could not check for updates",
   "updateChecking": "Checking…",
   "updateAutomatic": "Check for updates automatically",
-  "updateAutomaticHint": "Twice a day; you are told when there is a new version"
+  "updateAutomaticHint": "Twice a day; you are told when there is a new version",
+  "memberVolume": "Volume",
+  "memberVolumeReset": "Back to 100%"
 }

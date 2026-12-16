@@ -1487,4 +1487,10 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String get updateAutomaticHint =>
       'Günde iki kez; yeni sürüm çıkınca haber verilir';
+
+  @override
+  String get memberVolume => 'Ses düzeyi';
+
+  @override
+  String get memberVolumeReset => '%100\'e döndür';
 }

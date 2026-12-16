@@ -466,12 +466,14 @@ class _MeetingScreenState extends ConsumerState<MeetingScreen>
         child: SizedBox(
           height: MediaQuery.sizeOf(context).height * 0.65,
           child: ListenableBuilder(
-            listenable: _session.room,
+            listenable: Listenable.merge([_session.room, _session.volumes]),
             builder: (context, _) => MembersScreen(
               members: _session.members(localName: _l10n.you),
               viewerPermissions: _session.permissions,
               onMicrophoneChange: _session.moderateMicrophone,
               onRemove: _session.removeMember,
+              volumes: _session.volumes,
+              onVolumeChange: _session.setMemberVolume,
             ),
           ),
         ),

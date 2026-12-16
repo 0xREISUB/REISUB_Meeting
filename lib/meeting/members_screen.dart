@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:v_meeting/l10n/app_localizations.dart';
 import 'package:v_meeting/l10n/localized_error.dart';
 import 'package:v_meeting/meeting/meeting_member.dart';
+import 'package:v_meeting/meeting/participant_volumes.dart';
 import 'package:v_meeting/widgets/glass.dart';
 import 'package:v_meeting/meeting/widgets/meeting_dialog.dart';
 
@@ -28,6 +31,10 @@ class MembersScreen extends StatefulWidget {
   /// Removes someone from the meeting for good.
   final MemberCallback? onRemove;
 
+  /// How loud each person plays on this device; null offers no control.
+  final ParticipantVolumes? volumes;
+  final Future<void> Function(String identity, double volume)? onVolumeChange;
+
   const MembersScreen({
     super.key,
     this.names = const [],
@@ -35,6 +42,8 @@ class MembersScreen extends StatefulWidget {
     this.viewerPermissions = const {},
     this.onMicrophoneChange,
     this.onRemove,
+    this.volumes,
+    this.onVolumeChange,
   });
 
   @override
@@ -44,6 +53,94 @@ class MembersScreen extends StatefulWidget {
 class _MembersScreenState extends State<MembersScreen> {
   final Set<String> _busy = {};
   Object? _error;
+
+  /// The people whose volume slider is open.
+  final Set<String> _volumeOpen = {};
+
+  bool _hasVolume(MemberEntry? member) =>
+      member != null &&
+      widget.volumes != null &&
+      widget.onVolumeChange != null &&
+      ParticipantVolumes.supported &&
+      !member.isLocal &&
+      !member.isScreenShare &&
+      member.identity.isNotEmpty;
+
+  Widget _volumeButton(MemberEntry member, AppLocalizations l10n) {
+    final volume = widget.volumes!.of(member.identity);
+    final open = _volumeOpen.contains(member.identity);
+    return IconButton(
+      key: ValueKey('volume-${member.identity}'),
+      tooltip: l10n.memberVolume,
+      isSelected: open,
+      onPressed: () => setState(() {
+        if (!_volumeOpen.remove(member.identity)) {
+          _volumeOpen.add(member.identity);
+        }
+      }),
+      icon: Icon(
+        volume == 0
+            ? Icons.volume_off_rounded
+            : volume < ParticipantVolumes.normal
+            ? Icons.volume_down_rounded
+            : Icons.volume_up_rounded,
+        color: volume == ParticipantVolumes.normal
+            ? Colors.white70
+            : Colors.lightBlueAccent,
+      ),
+    );
+  }
+
+  /// 0–400 %: above 100 % is for a quiet microphone.
+  Widget _volumeSlider(MemberEntry member, AppLocalizations l10n) {
+    final volume = widget.volumes!.of(member.identity);
+    final percent = (volume * 100).round();
+    return Padding(
+      padding: const EdgeInsets.only(left: 28, bottom: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Slider(
+              key: ValueKey('volume-slider-${member.identity}'),
+              value: volume,
+              max: ParticipantVolumes.loudest,
+              divisions: 80,
+              label: '$percent%',
+              onChanged: (value) =>
+                  unawaited(widget.onVolumeChange!(member.identity, value)),
+            ),
+          ),
+          SizedBox(
+            width: 48,
+            child: Text(
+              '$percent%',
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                color: volume > ParticipantVolumes.normal
+                    ? Colors.lightBlueAccent
+                    : Colors.white70,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+          IconButton(
+            key: ValueKey('volume-reset-${member.identity}'),
+            tooltip: l10n.memberVolumeReset,
+            onPressed: volume == ParticipantVolumes.normal
+                ? null
+                : () => unawaited(
+                    widget.onVolumeChange!(
+                      member.identity,
+                      ParticipantVolumes.normal,
+                    ),
+                  ),
+            icon: const Icon(Icons.restart_alt_rounded),
+            color: Colors.white70,
+          ),
+        ],
+      ),
+    );
+  }
 
   bool get _canMute =>
       widget.viewerPermissions.contains(MeetingPermission.muteOthers);
@@ -223,7 +320,8 @@ class _MembersScreenState extends State<MembersScreen> {
                 final member = members?[index];
                 final hasActions =
                     member != null && _menuItems(member, l10n).isNotEmpty;
-                return Padding(
+                final volume = _hasVolume(member);
+                final row = Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: Row(
                     children: [
@@ -253,6 +351,7 @@ class _MembersScreenState extends State<MembersScreen> {
                       ),
                       if (member != null && member.role == MeetingRole.owner)
                         const _OwnerBadge(),
+                      if (volume) _volumeButton(member!, l10n),
                       if (hasActions)
                         if (_busy.contains(member.identity))
                           const Padding(
@@ -277,6 +376,13 @@ class _MembersScreenState extends State<MembersScreen> {
                           ),
                     ],
                   ),
+                );
+                if (!volume || !_volumeOpen.contains(member!.identity)) {
+                  return row;
+                }
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [row, _volumeSlider(member, l10n)],
                 );
               },
             ),

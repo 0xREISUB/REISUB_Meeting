@@ -34,6 +34,8 @@ clients, with English and Turkish interfaces.
 - **Speaker view:** see yourself when alone, the other participant in a two-person
   call, and the active speaker in larger meetings.
 - **Participant gallery:** view participants and open the member list within the meeting.
+- **Per-person volume:** in the member list, turn each person down or up to
+  400% on Windows, Linux and Android; the level is remembered for next time.
 - **Chat and screen sharing:** exchange messages and share your screen during a call.
   On desktop, pick a screen or window and optionally share computer audio
   (Windows leaves the meeting's own audio out; on Linux use headphones to avoid
@@ -149,6 +151,8 @@ istemcilerinde Türkçe ve İngilizce arayüz sunar.
 - **Konuşmacı görünümü:** yalnızken kendinizi, iki kişilik görüşmede karşı tarafı,
   daha kalabalık toplantılarda konuşan kişiyi görün.
 - **Katılımcı galerisi:** katılımcıları görüntüleyin ve toplantı içinden kişi listesini açın.
+- **Kişi başına ses:** kişi listesinden her kişinin sesini kısın ya da Windows,
+  Linux ve Android'de %400'e kadar yükseltin; seviye sonraki sefere hatırlanır.
 - **Sohbet ve ekran paylaşımı:** görüşme sırasında mesajlaşın ve ekranınızı paylaşın.
   Masaüstünde ekran veya pencere seçip isterseniz bilgisayar sesini de
   paylaşabilirsiniz (Windows toplantının kendi sesini dışarıda bırakır; Linux'ta

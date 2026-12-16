@@ -1504,4 +1504,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get updateAutomaticHint =>
       'Twice a day; you are told when there is a new version';
+
+  @override
+  String get memberVolume => 'Volume';
+
+  @override
+  String get memberVolumeReset => 'Back to 100%';
 }

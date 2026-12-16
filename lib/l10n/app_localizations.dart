@@ -2695,6 +2695,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Twice a day; you are told when there is a new version'**
   String get updateAutomaticHint;
+
+  /// No description provided for @memberVolume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get memberVolume;
+
+  /// No description provided for @memberVolumeReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to 100%'**
+  String get memberVolumeReset;
 }
 
 class _AppLocalizationsDelegate

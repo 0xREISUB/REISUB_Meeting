@@ -560,5 +560,7 @@
   "updateCheckFailed": "Güncellemeler denetlenemedi",
   "updateChecking": "Denetleniyor…",
   "updateAutomatic": "Güncellemeleri kendiliğinden denetle",
-  "updateAutomaticHint": "Günde iki kez; yeni sürüm çıkınca haber verilir"
+  "updateAutomaticHint": "Günde iki kez; yeni sürüm çıkınca haber verilir",
+  "memberVolume": "Ses düzeyi",
+  "memberVolumeReset": "%100'e döndür"
 }
