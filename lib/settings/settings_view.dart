@@ -18,6 +18,10 @@ import 'package:v_meeting/settings/server_terms_screen.dart';
 import 'device_test_screen.dart';
 import 'speaker_output.dart';
 import 'speaker_test_screen.dart';
+
+import 'package:v_meeting/update/update_controller.dart';
+import 'package:v_meeting/update/update_dialog.dart';
+
 import 'meeting_preferences.dart';
 
 import 'package:v_meeting/widgets/glass.dart';
@@ -464,13 +468,20 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
               subtitle: const Text(appVersion),
             ),
 
-            ListTile(
-              leading: const Icon(Icons.system_update_alt),
-              title: Text(l10n.checkForUpdates),
-              subtitle: Text(l10n.comingSoon),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-              onTap: () {},
-            ),
+            if (UpdateController.supported) ...[
+              _UpdateTile(),
+              SwitchListTile(
+                key: const ValueKey('settings-update-automatic'),
+                secondary: const Icon(Icons.update_rounded),
+                title: Text(l10n.updateAutomatic),
+                subtitle: Text(l10n.updateAutomaticHint),
+                value:
+                    ref.watch(updatePreferencesProvider).value?.automatic ??
+                    true,
+                onChanged: (on) =>
+                    ref.read(updateProvider.notifier).setAutomatic(on),
+              ),
+            ],
           ],
         ),
 
@@ -492,6 +503,45 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
       context,
       MaterialPageRoute(builder: (_) => const StartGate()),
       (_) => false,
+    );
+  }
+}
+
+/// Looks for a new version when tapped, and says what the last look found.
+class _UpdateTile extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context)!;
+    final status = ref.watch(updateProvider);
+    final available = status.available;
+    final subtitle = status.checking
+        ? l10n.updateChecking
+        : available != null
+        ? l10n.updateAvailable(available.versionName)
+        : status.failed
+        ? l10n.updateCheckFailed
+        : status.upToDate
+        ? l10n.updateUpToDate(appVersion)
+        : null;
+    return ListTile(
+      key: const ValueKey('settings-update'),
+      leading: const Icon(Icons.system_update_alt),
+      title: Text(l10n.checkForUpdates),
+      subtitle: subtitle == null ? null : Text(subtitle),
+      trailing: status.checking
+          ? const SizedBox.square(
+              dimension: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(Icons.arrow_forward_ios, size: 16),
+      onTap: status.checking
+          ? null
+          : () async {
+              final release = await ref.read(updateProvider.notifier).check();
+              if (release != null && context.mounted) {
+                await showUpdateDialog(context, release);
+              }
+            },
     );
   }
 }

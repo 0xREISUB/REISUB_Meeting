@@ -3,13 +3,17 @@ package xyz.reisub.meeting
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.provider.Settings
 import android.view.WindowManager
+import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
+import java.io.File
 
 class MainActivity : FlutterActivity() {
     private var meetingFullscreen = false
@@ -32,6 +36,8 @@ class MainActivity : FlutterActivity() {
                     }
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "reisub_meeting/update")
+            .setMethodCallHandler(::handleUpdate)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "reisub_meeting/display")
             .setMethodCallHandler { call, result ->
                 if (call.method == "setFullscreen") {
@@ -85,6 +91,52 @@ class MainActivity : FlutterActivity() {
                     result.notImplemented()
                 }
             }
+    }
+
+    /**
+     * Updates: the APK is downloaded into the cache's updates folder, which
+     * the update FileProvider (res/xml/update_paths.xml) shows Android's
+     * installer.
+     */
+    private fun handleUpdate(call: MethodCall, result: MethodChannel.Result) {
+        when (call.method) {
+            "downloadDir" -> {
+                val dir = File(cacheDir, "updates")
+                dir.mkdirs()
+                // Only the newest download is kept.
+                dir.listFiles()?.forEach { it.delete() }
+                result.success(dir.absolutePath)
+            }
+            "canInstall" -> result.success(packageManager.canRequestPackageInstalls())
+            "allowInstall" -> {
+                startActivity(
+                    Intent(
+                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:$packageName"),
+                    ),
+                )
+                result.success(null)
+            }
+            "install" -> try {
+                val file = File(call.arguments as String)
+                val uri = FileProvider.getUriForFile(this, "$packageName.updates", file)
+                startActivity(
+                    Intent(Intent.ACTION_VIEW)
+                        .setDataAndType(uri, "application/vnd.android.package-archive")
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
+                )
+                result.success(null)
+            } catch (error: Exception) {
+                result.error("install", error.message, null)
+            }
+            "openUrl" -> try {
+                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(call.arguments as String)))
+                result.success(null)
+            } catch (error: Exception) {
+                result.error("open_url", error.message, null)
+            }
+            else -> result.notImplemented()
+        }
     }
 
     /** Invites opened while the app is running (launchMode is singleTop). */

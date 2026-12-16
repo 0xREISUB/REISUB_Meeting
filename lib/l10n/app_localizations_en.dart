@@ -1421,4 +1421,87 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareBarHide => 'Hide the bar';
+
+  @override
+  String updateAvailable(String version) {
+    return 'Version $version is out';
+  }
+
+  @override
+  String updateCurrent(String current) {
+    return 'You have $current.';
+  }
+
+  @override
+  String get updateNow => 'Update';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String get updateSkip => 'Skip this version';
+
+  @override
+  String get updateWhatsNew => 'What\'s new';
+
+  @override
+  String get updateOpenPage => 'Open the download page';
+
+  @override
+  String get updateDownloading => 'Downloading…';
+
+  @override
+  String get updateInstalling => 'Installing…';
+
+  @override
+  String get updateLinuxHint =>
+      'Your computer asks for your password; then the app opens again in the new version.';
+
+  @override
+  String get updateWindowsHint =>
+      'The app closes for the setup and opens again in the new version.';
+
+  @override
+  String get updateAndroidHint =>
+      'Android shows its install screen for the new version.';
+
+  @override
+  String get updatePageHint =>
+      'This copy is not installed from the package: get the new version from the download page.';
+
+  @override
+  String get updateFailedDownload =>
+      'The download failed. Check your connection and try again.';
+
+  @override
+  String get updateFailedChecksum =>
+      'The downloaded file is damaged, so it was not installed. Try again.';
+
+  @override
+  String get updateFailedPermission =>
+      'Allow this app to install apps, then try again.';
+
+  @override
+  String get updateFailedInstall => 'The new version could not be installed.';
+
+  @override
+  String get updateCancelled => 'The installation was cancelled.';
+
+  @override
+  String updateUpToDate(String version) {
+    return 'Up to date ($version)';
+  }
+
+  @override
+  String get updateCheckFailed => 'Could not check for updates';
+
+  @override
+  String get updateChecking => 'Checking…';
+
+  @override
+  String get updateAutomatic => 'Check for updates automatically';
+
+  @override
+  String get updateAutomaticHint =>
+      'Twice a day; you are told when there is a new version';
 }

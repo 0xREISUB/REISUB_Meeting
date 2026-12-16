@@ -2557,6 +2557,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Hide the bar'**
   String get shareBarHide;
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Version {version} is out'**
+  String updateAvailable(String version);
+
+  /// No description provided for @updateCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'You have {current}.'**
+  String updateCurrent(String current);
+
+  /// No description provided for @updateNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get updateNow;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLater;
+
+  /// No description provided for @updateSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip this version'**
+  String get updateSkip;
+
+  /// No description provided for @updateWhatsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s new'**
+  String get updateWhatsNew;
+
+  /// No description provided for @updateOpenPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the download page'**
+  String get updateOpenPage;
+
+  /// No description provided for @updateDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading…'**
+  String get updateDownloading;
+
+  /// No description provided for @updateInstalling.
+  ///
+  /// In en, this message translates to:
+  /// **'Installing…'**
+  String get updateInstalling;
+
+  /// No description provided for @updateLinuxHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your computer asks for your password; then the app opens again in the new version.'**
+  String get updateLinuxHint;
+
+  /// No description provided for @updateWindowsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The app closes for the setup and opens again in the new version.'**
+  String get updateWindowsHint;
+
+  /// No description provided for @updateAndroidHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Android shows its install screen for the new version.'**
+  String get updateAndroidHint;
+
+  /// No description provided for @updatePageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This copy is not installed from the package: get the new version from the download page.'**
+  String get updatePageHint;
+
+  /// No description provided for @updateFailedDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'The download failed. Check your connection and try again.'**
+  String get updateFailedDownload;
+
+  /// No description provided for @updateFailedChecksum.
+  ///
+  /// In en, this message translates to:
+  /// **'The downloaded file is damaged, so it was not installed. Try again.'**
+  String get updateFailedChecksum;
+
+  /// No description provided for @updateFailedPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow this app to install apps, then try again.'**
+  String get updateFailedPermission;
+
+  /// No description provided for @updateFailedInstall.
+  ///
+  /// In en, this message translates to:
+  /// **'The new version could not be installed.'**
+  String get updateFailedInstall;
+
+  /// No description provided for @updateCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'The installation was cancelled.'**
+  String get updateCancelled;
+
+  /// No description provided for @updateUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date ({version})'**
+  String updateUpToDate(String version);
+
+  /// No description provided for @updateCheckFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check for updates'**
+  String get updateCheckFailed;
+
+  /// No description provided for @updateChecking.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking…'**
+  String get updateChecking;
+
+  /// No description provided for @updateAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates automatically'**
+  String get updateAutomatic;
+
+  /// No description provided for @updateAutomaticHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Twice a day; you are told when there is a new version'**
+  String get updateAutomaticHint;
 }
 
 class _AppLocalizationsDelegate

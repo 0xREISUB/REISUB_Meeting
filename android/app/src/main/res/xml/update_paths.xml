@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What the update FileProvider shows Android's installer: the downloads of
+     MainActivity's "reisub_meeting/update" channel. -->
+<paths>
+    <cache-path name="updates" path="updates/" />
+</paths>

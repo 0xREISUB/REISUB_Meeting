@@ -1,8 +1,14 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:v_meeting/app/orientation.dart';
 import 'package:v_meeting/home/glass_nav_bar.dart';
 import 'package:v_meeting/home/home_tab.dart';
+import 'package:v_meeting/meeting/meeting_screen.dart';
+import 'package:v_meeting/update/release.dart';
+import 'package:v_meeting/update/update_controller.dart';
+import 'package:v_meeting/update/update_dialog.dart';
 import 'package:v_meeting/social/notifications.dart';
 import 'package:v_meeting/social/social_api.dart';
 import 'package:v_meeting/social/social_tab.dart';
@@ -32,7 +38,27 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void dispose() {
     _pages.dispose();
+    _updateLater?.cancel();
     super.dispose();
+  }
+
+  Timer? _updateLater;
+
+  /// A new version found by the app's own look: offered here, but not over
+  /// a meeting or another screen; then a minute later.
+  void _offerUpdate(Release release) {
+    _updateLater?.cancel();
+    if (!mounted) return;
+    final shownHere = ModalRoute.of(context)?.isCurrent ?? true;
+    if (MeetingScreen.isOpen || !shownHere) {
+      _updateLater = Timer(
+        const Duration(minutes: 1),
+        () => _offerUpdate(release),
+      );
+      return;
+    }
+    ref.read(updateProvider.notifier).announcedShown();
+    unawaited(showUpdateDialog(context, release));
   }
 
   /// The social overview refreshes often while its tab shows.
@@ -61,6 +87,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    ref.read(updateProvider.notifier).startAutomatic();
     // One asked for before this showed, as when the app starts from a
     // notification.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -72,6 +99,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(updateProvider.select((status) => status.announced), (_, next) {
+      if (next != null) _offerUpdate(next);
+    });
     final l10n = AppLocalizations.of(context)!;
     // Keeps the social overview refreshing in the background while the
     // app is open, so friends see the user online on any tab.

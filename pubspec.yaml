@@ -43,6 +43,7 @@ dependencies:
     path: packages/reisub_calls
   material_ui: ^1.11.1
   cupertino_ui: ^1.1.7
+  crypto: ^3.0.8
 
 dev_dependencies:
   flutter_test:
@@ -56,3 +57,5 @@ flutter:
 
   assets:
     - assets/branding/logo.png
+    # Build settings the app reads itself: where updates come from.
+    - app.env

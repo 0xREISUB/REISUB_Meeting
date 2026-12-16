@@ -1404,4 +1404,87 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get shareBarHide => 'Çubuğu gizle';
+
+  @override
+  String updateAvailable(String version) {
+    return '$version sürümü çıktı';
+  }
+
+  @override
+  String updateCurrent(String current) {
+    return 'Şu an $current kullanıyorsun.';
+  }
+
+  @override
+  String get updateNow => 'Güncelle';
+
+  @override
+  String get updateLater => 'Sonra';
+
+  @override
+  String get updateSkip => 'Bu sürümü atla';
+
+  @override
+  String get updateWhatsNew => 'Neler yeni?';
+
+  @override
+  String get updateOpenPage => 'İndirme sayfasını aç';
+
+  @override
+  String get updateDownloading => 'İndiriliyor…';
+
+  @override
+  String get updateInstalling => 'Kuruluyor…';
+
+  @override
+  String get updateLinuxHint =>
+      'Bilgisayarın parolanı soracak; sonra uygulama yeni sürümle yeniden açılır.';
+
+  @override
+  String get updateWindowsHint =>
+      'Kurulum için uygulama kapanır ve yeni sürümle yeniden açılır.';
+
+  @override
+  String get updateAndroidHint =>
+      'Android yeni sürüm için kurulum ekranını açacak.';
+
+  @override
+  String get updatePageHint =>
+      'Bu kopya paketten kurulmamış: yeni sürümü indirme sayfasından al.';
+
+  @override
+  String get updateFailedDownload =>
+      'İndirilemedi. Bağlantını denetleyip yeniden dene.';
+
+  @override
+  String get updateFailedChecksum =>
+      'İnen dosya bozuk çıktı, kurulmadı. Yeniden dene.';
+
+  @override
+  String get updateFailedPermission =>
+      'Bu uygulamanın uygulama yüklemesine izin ver, sonra yeniden dene.';
+
+  @override
+  String get updateFailedInstall => 'Yeni sürüm kurulamadı.';
+
+  @override
+  String get updateCancelled => 'Kurulum iptal edildi.';
+
+  @override
+  String updateUpToDate(String version) {
+    return 'Güncel ($version)';
+  }
+
+  @override
+  String get updateCheckFailed => 'Güncellemeler denetlenemedi';
+
+  @override
+  String get updateChecking => 'Denetleniyor…';
+
+  @override
+  String get updateAutomatic => 'Güncellemeleri kendiliğinden denetle';
+
+  @override
+  String get updateAutomaticHint =>
+      'Günde iki kez; yeni sürüm çıkınca haber verilir';
 }

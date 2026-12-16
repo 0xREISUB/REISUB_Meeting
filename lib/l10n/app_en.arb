@@ -729,5 +729,49 @@
   "speakerSelectFailed": "Could not switch to this speaker.",
   "showShareBar": "Sharing bar",
   "showShareBarHint": "Turn the window into a bar while you share your screen on this computer",
-  "shareBarHide": "Hide the bar"
+  "shareBarHide": "Hide the bar",
+  "updateAvailable": "Version {version} is out",
+  "@updateAvailable": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCurrent": "You have {current}.",
+  "@updateCurrent": {
+    "placeholders": {
+      "current": {
+        "type": "String"
+      }
+    }
+  },
+  "updateNow": "Update",
+  "updateLater": "Later",
+  "updateSkip": "Skip this version",
+  "updateWhatsNew": "What's new",
+  "updateOpenPage": "Open the download page",
+  "updateDownloading": "Downloading…",
+  "updateInstalling": "Installing…",
+  "updateLinuxHint": "Your computer asks for your password; then the app opens again in the new version.",
+  "updateWindowsHint": "The app closes for the setup and opens again in the new version.",
+  "updateAndroidHint": "Android shows its install screen for the new version.",
+  "updatePageHint": "This copy is not installed from the package: get the new version from the download page.",
+  "updateFailedDownload": "The download failed. Check your connection and try again.",
+  "updateFailedChecksum": "The downloaded file is damaged, so it was not installed. Try again.",
+  "updateFailedPermission": "Allow this app to install apps, then try again.",
+  "updateFailedInstall": "The new version could not be installed.",
+  "updateCancelled": "The installation was cancelled.",
+  "updateUpToDate": "Up to date ({version})",
+  "@updateUpToDate": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateCheckFailed": "Could not check for updates",
+  "updateChecking": "Checking…",
+  "updateAutomatic": "Check for updates automatically",
+  "updateAutomaticHint": "Twice a day; you are told when there is a new version"
 }

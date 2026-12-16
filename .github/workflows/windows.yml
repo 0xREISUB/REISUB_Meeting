@@ -32,3 +32,16 @@ jobs:
         with:
           name: REISUB-Meeting-Windows
           path: build/windows/x64/runner/Release/
+
+      # The setup program releases carry: the app updates itself with it.
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build the setup program
+        run: python tool/build_windows_installer.py
+
+      - name: Upload the setup program
+        uses: actions/upload-artifact@v4
+        with:
+          name: REISUB-Meeting-Windows-Setup
+          path: build/packages/*_windows-setup.exe
