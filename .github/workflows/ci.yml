@@ -31,3 +31,8 @@ jobs:
 
       - name: Run tests
         run: flutter test
+
+      # The web build compiles with dart2js, which refuses libraries the
+      # other builds take (dart:ffi, say); analysis and tests do not see it.
+      - name: Build the web app
+        run: flutter build web --release
