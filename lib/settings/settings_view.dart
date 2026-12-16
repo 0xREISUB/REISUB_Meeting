@@ -10,6 +10,7 @@ import 'package:v_meeting/auth/server_policy.dart';
 import 'package:v_meeting/app/invite.dart';
 import 'package:v_meeting/auth/login_screen.dart';
 import 'package:v_meeting/desktop/desktop_background.dart';
+import 'package:v_meeting/desktop/share_overlay.dart';
 import 'package:v_meeting/settings/about_screen.dart';
 import 'package:v_meeting/settings/language_screen.dart';
 import 'package:v_meeting/settings/server_terms_screen.dart';
@@ -223,6 +224,16 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
               value: preferences.mirrorCamera,
               onChanged: (value) => updatePreferences(mirrorCamera: value),
             ),
+
+            if (ShareWindow.supported)
+              SwitchListTile(
+                key: const ValueKey('settings-share-bar'),
+                secondary: const Icon(Icons.screen_share_outlined),
+                title: Text(l10n.showShareBar),
+                subtitle: Text(l10n.showShareBarHint),
+                value: preferences.showShareBar,
+                onChanged: (value) => updatePreferences(showShareBar: value),
+              ),
 
             SwitchListTile(
               secondary: const Icon(Icons.noise_control_off),

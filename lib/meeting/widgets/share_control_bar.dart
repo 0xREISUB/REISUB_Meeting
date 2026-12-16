@@ -20,12 +20,16 @@ class SharingScreenView extends StatefulWidget {
     required this.window,
     required this.onToggleMicrophone,
     required this.onBackToMeeting,
+    this.onHide,
   });
 
   final MeetingSession session;
   final ShareWindow window;
   final VoidCallback onToggleMicrophone;
   final VoidCallback onBackToMeeting;
+
+  /// Puts the bar away while the sharing goes on; null offers no such thing.
+  final VoidCallback? onHide;
 
   @override
   State<SharingScreenView> createState() => _SharingScreenViewState();
@@ -144,6 +148,7 @@ class _SharingScreenViewState extends State<SharingScreenView> {
       onToggleTools: _toggleTools,
       onToggleMicrophone: widget.onToggleMicrophone,
       onBackToMeeting: widget.onBackToMeeting,
+      onHide: widget.onHide,
       onDragStart: _covering ? null : () => windowManager.startDragging(),
     );
     return Scaffold(
@@ -215,6 +220,7 @@ class ShareControlBar extends StatelessWidget {
     required this.onToggleTools,
     required this.onToggleMicrophone,
     required this.onBackToMeeting,
+    this.onHide,
     this.onDragStart,
   });
 
@@ -229,6 +235,7 @@ class ShareControlBar extends StatelessWidget {
   final VoidCallback onToggleTools;
   final VoidCallback onToggleMicrophone;
   final VoidCallback onBackToMeeting;
+  final VoidCallback? onHide;
 
   /// Moves the bar's window; null when the bar moves on the screen itself.
   final VoidCallback? onDragStart;
@@ -313,6 +320,13 @@ class ShareControlBar extends StatelessWidget {
                 size: 20,
               ),
             ),
+          ),
+        if (onHide != null)
+          _BarButton(
+            key: const ValueKey('share-bar-hide'),
+            icon: Icons.visibility_off_rounded,
+            tooltip: l10n.shareBarHide,
+            onPressed: onHide,
           ),
         const SizedBox(width: 4),
         TextButton.icon(

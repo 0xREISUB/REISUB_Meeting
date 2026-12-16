@@ -1411,4 +1411,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get speakerSelectFailed => 'Could not switch to this speaker.';
+
+  @override
+  String get showShareBar => 'Sharing bar';
+
+  @override
+  String get showShareBarHint =>
+      'Turn the window into a bar while you share your screen on this computer';
+
+  @override
+  String get shareBarHide => 'Hide the bar';
 }

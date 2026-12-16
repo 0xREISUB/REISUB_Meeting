@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:window_manager/window_manager.dart';
 import 'package:v_meeting/desktop/share_overlay.dart';
 import 'package:v_meeting/home/home_screen.dart';
 import 'package:v_meeting/l10n/app_localizations.dart';
@@ -186,7 +187,8 @@ class _MeetingScreenState extends ConsumerState<MeetingScreen>
     if (!ShareWindow.supported || !_session.platform.isDesktop) return;
     final choice = _session.screenShareChoice;
     final sharing = _session.isSharingScreen && choice != null;
-    if (!sharing) _meetingWhileSharing = false;
+    // A new share starts as bar, or not at all where the settings say so.
+    if (!sharing) _meetingWhileSharing = !_showShareBar;
     final drawing = _session.annotations.tool != AnnotationTool.none;
     final want = !sharing || _meetingWhileSharing
         ? ShareWindowMode.normal
@@ -218,6 +220,16 @@ class _MeetingScreenState extends ConsumerState<MeetingScreen>
 
   /// The mode a change in progress is heading for.
   ShareWindowMode? _wantedShareMode;
+
+  bool get _showShareBar =>
+      ref.read(meetingPreferencesProvider).value?.showShareBar ?? true;
+
+  /// The bar goes away and so does the meeting window, to the dock: the
+  /// screen is all the sharer's. The meeting window brings the bar back.
+  void _hideShareBar() {
+    _backToMeeting();
+    unawaited(_shareWindow.settled.then((_) => windowManager.minimize()));
+  }
 
   void _backToMeeting() {
     _meetingWhileSharing = true;
@@ -620,6 +632,7 @@ class _MeetingScreenState extends ConsumerState<MeetingScreen>
           window: _shareWindow,
           onToggleMicrophone: _toggleMicrophone,
           onBackToMeeting: _backToMeeting,
+          onHide: _hideShareBar,
         ),
       );
     }

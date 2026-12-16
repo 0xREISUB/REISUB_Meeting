@@ -726,5 +726,8 @@
   "speakerSettingsHint": "Your choice is saved and plays every meeting, the one in progress too.",
   "speakerEchoHint": "Talk: you should hear yourself from the chosen speaker. Headphones keep it from echoing.",
   "speakerEchoStart": "Listen to myself",
-  "speakerSelectFailed": "Could not switch to this speaker."
+  "speakerSelectFailed": "Could not switch to this speaker.",
+  "showShareBar": "Sharing bar",
+  "showShareBarHint": "Turn the window into a bar while you share your screen on this computer",
+  "shareBarHide": "Hide the bar"
 }

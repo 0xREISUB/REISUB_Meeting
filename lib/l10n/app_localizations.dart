@@ -2539,6 +2539,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not switch to this speaker.'**
   String get speakerSelectFailed;
+
+  /// No description provided for @showShareBar.
+  ///
+  /// In en, this message translates to:
+  /// **'Sharing bar'**
+  String get showShareBar;
+
+  /// No description provided for @showShareBarHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn the window into a bar while you share your screen on this computer'**
+  String get showShareBarHint;
+
+  /// No description provided for @shareBarHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide the bar'**
+  String get shareBarHide;
 }
 
 class _AppLocalizationsDelegate

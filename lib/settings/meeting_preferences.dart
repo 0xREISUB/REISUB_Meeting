@@ -7,12 +7,14 @@ class MeetingPreferences {
     this.startWithCamera = true,
     this.mirrorCamera = true,
     this.notifyArrivals = true,
+    this.showShareBar = true,
   });
 
   static const _microphoneKey = 'meeting.start_with_microphone';
   static const _cameraKey = 'meeting.start_with_camera';
   static const _mirrorKey = 'meeting.mirror_camera';
   static const _arrivalsKey = 'meeting.notify_arrivals';
+  static const _shareBarKey = 'meeting.show_share_bar';
 
   final bool startWithMicrophone;
   final bool startWithCamera;
@@ -21,6 +23,10 @@ class MeetingPreferences {
   /// Show a notice when someone starts waiting to be let in.
   final bool notifyArrivals;
 
+  /// On a computer, sharing the screen turns the window into the sharing
+  /// bar; off, the meeting window stays as it is.
+  final bool showShareBar;
+
   static Future<MeetingPreferences> load() async {
     final prefs = await SharedPreferences.getInstance();
     return MeetingPreferences(
@@ -28,6 +34,7 @@ class MeetingPreferences {
       startWithCamera: prefs.getBool(_cameraKey) ?? true,
       mirrorCamera: prefs.getBool(_mirrorKey) ?? true,
       notifyArrivals: prefs.getBool(_arrivalsKey) ?? true,
+      showShareBar: prefs.getBool(_shareBarKey) ?? true,
     );
   }
 
@@ -36,8 +43,12 @@ class MeetingPreferences {
     bool? startWithCamera,
     bool? mirrorCamera,
     bool? notifyArrivals,
+    bool? showShareBar,
   }) async {
     final prefs = await SharedPreferences.getInstance();
+    if (showShareBar != null) {
+      await prefs.setBool(_shareBarKey, showShareBar);
+    }
     if (notifyArrivals != null) {
       await prefs.setBool(_arrivalsKey, notifyArrivals);
     }
@@ -68,6 +79,7 @@ class MeetingPreferencesController extends AsyncNotifier<MeetingPreferences> {
     bool? startWithCamera,
     bool? mirrorCamera,
     bool? notifyArrivals,
+    bool? showShareBar,
   }) async {
     final current = state.value ?? const MeetingPreferences();
     state = AsyncData(
@@ -76,6 +88,7 @@ class MeetingPreferencesController extends AsyncNotifier<MeetingPreferences> {
         startWithCamera: startWithCamera ?? current.startWithCamera,
         mirrorCamera: mirrorCamera ?? current.mirrorCamera,
         notifyArrivals: notifyArrivals ?? current.notifyArrivals,
+        showShareBar: showShareBar ?? current.showShareBar,
       ),
     );
     await MeetingPreferences.save(
@@ -83,6 +96,7 @@ class MeetingPreferencesController extends AsyncNotifier<MeetingPreferences> {
       startWithCamera: startWithCamera,
       mirrorCamera: mirrorCamera,
       notifyArrivals: notifyArrivals,
+      showShareBar: showShareBar,
     );
   }
 }

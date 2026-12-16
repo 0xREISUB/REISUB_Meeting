@@ -1394,4 +1394,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get speakerSelectFailed => 'Bu hoparlöre geçilemedi.';
+
+  @override
+  String get showShareBar => 'Paylaşım çubuğu';
+
+  @override
+  String get showShareBarHint =>
+      'Bu bilgisayarda ekranını paylaşırken pencere çubuğa dönüşsün';
+
+  @override
+  String get shareBarHide => 'Çubuğu gizle';
 }

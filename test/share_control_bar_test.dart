@@ -1,12 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:livekit_client/livekit_client.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:v_meeting/desktop/share_overlay.dart';
 import 'package:v_meeting/meeting/annotation/annotation_board.dart';
 import 'package:v_meeting/meeting/meeting_member.dart';
 import 'package:v_meeting/meeting/meeting_session.dart';
 import 'package:v_meeting/meeting/widgets/meeting_main_video.dart';
 import 'package:v_meeting/meeting/widgets/share_control_bar.dart';
+import 'package:v_meeting/settings/meeting_preferences.dart';
 
 import 'screen_share_audio_test.dart' show startShare;
 import 'support/meeting_fakes.dart';
@@ -21,6 +23,7 @@ void main() {
     );
     var microphoneTaps = 0;
     var backTaps = 0;
+    var hideTaps = 0;
     await tester.pumpWidget(
       localized(
         SharingScreenView(
@@ -28,6 +31,7 @@ void main() {
           window: ShareWindow()..mode = ShareWindowMode.bar,
           onToggleMicrophone: () => microphoneTaps++,
           onBackToMeeting: () => backTaps++,
+          onHide: () => hideTaps++,
         ),
       ),
     );
@@ -53,6 +57,9 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('share-bar-back')));
     expect(backTaps, 2);
+
+    await tester.tap(find.byKey(const ValueKey('share-bar-hide')));
+    expect(hideTaps, 1);
 
     await tester.tap(find.byKey(const ValueKey('share-bar-stop')));
     await tester.pump();
@@ -96,6 +103,13 @@ void main() {
     expect(find.byIcon(Icons.visibility_rounded), findsOneWidget);
     session.dispose();
   }, variant: TargetPlatformVariant.only(TargetPlatform.linux));
+
+  test('the sharing bar can be turned off for good', () async {
+    SharedPreferences.setMockInitialValues({});
+    expect((await MeetingPreferences.load()).showShareBar, isTrue);
+    await MeetingPreferences.save(showShareBar: false);
+    expect((await MeetingPreferences.load()).showShareBar, isFalse);
+  });
 
   group('pen over a shared screen', () {
     const sharedScreen = MemberEntry(

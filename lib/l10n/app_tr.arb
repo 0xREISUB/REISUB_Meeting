@@ -534,5 +534,8 @@
   "speakerSettingsHint": "Seçimin kaydedilir; süren toplantı dahil her toplantıda ses buradan çıkar.",
   "speakerEchoHint": "Konuş: seçtiğin hoparlörden kendi sesini duymalısın. Yankı yapmaması için kulaklık daha iyi.",
   "speakerEchoStart": "Kendimi dinle",
-  "speakerSelectFailed": "Bu hoparlöre geçilemedi."
+  "speakerSelectFailed": "Bu hoparlöre geçilemedi.",
+  "showShareBar": "Paylaşım çubuğu",
+  "showShareBarHint": "Bu bilgisayarda ekranını paylaşırken pencere çubuğa dönüşsün",
+  "shareBarHide": "Çubuğu gizle"
 }

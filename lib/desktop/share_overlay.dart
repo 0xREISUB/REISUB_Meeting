@@ -158,6 +158,9 @@ class ShareWindow {
     await windowManager.focus();
   });
 
+  /// Done once every window change asked for so far is.
+  Future<void> get settled => _queue;
+
   Size _barSize = barSize;
   bool _barPlaced = false;
 
