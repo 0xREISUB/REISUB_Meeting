@@ -1384,4 +1384,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get turnCameraOff => 'Turn camera off';
+
+  @override
+  String get speakerName => 'Speaker';
+
+  @override
+  String get speakerSelectionHint => 'Choose where the meeting plays';
+
+  @override
+  String get speakerSelectionTest => 'Speaker selection';
+
+  @override
+  String get speakerOutputHint =>
+      'Others\' voices move to the chosen speaker at once';
+
+  @override
+  String get speakerSettingsHint =>
+      'Your choice is saved and plays every meeting, the one in progress too.';
+
+  @override
+  String get speakerEchoHint =>
+      'Talk: you should hear yourself from the chosen speaker. Headphones keep it from echoing.';
+
+  @override
+  String get speakerEchoStart => 'Listen to myself';
+
+  @override
+  String get speakerSelectFailed => 'Could not switch to this speaker.';
 }

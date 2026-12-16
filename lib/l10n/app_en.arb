@@ -718,5 +718,13 @@
   "computerAudioUnavailable": "Computer audio could not be captured",
   "muteMicrophone": "Turn microphone off",
   "turnCameraOn": "Turn camera on",
-  "turnCameraOff": "Turn camera off"
+  "turnCameraOff": "Turn camera off",
+  "speakerName": "Speaker",
+  "speakerSelectionHint": "Choose where the meeting plays",
+  "speakerSelectionTest": "Speaker selection",
+  "speakerOutputHint": "Others' voices move to the chosen speaker at once",
+  "speakerSettingsHint": "Your choice is saved and plays every meeting, the one in progress too.",
+  "speakerEchoHint": "Talk: you should hear yourself from the chosen speaker. Headphones keep it from echoing.",
+  "speakerEchoStart": "Listen to myself",
+  "speakerSelectFailed": "Could not switch to this speaker."
 }

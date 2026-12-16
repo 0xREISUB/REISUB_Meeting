@@ -2491,6 +2491,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn camera off'**
   String get turnCameraOff;
+
+  /// No description provided for @speakerName.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker'**
+  String get speakerName;
+
+  /// No description provided for @speakerSelectionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where the meeting plays'**
+  String get speakerSelectionHint;
+
+  /// No description provided for @speakerSelectionTest.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker selection'**
+  String get speakerSelectionTest;
+
+  /// No description provided for @speakerOutputHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Others\' voices move to the chosen speaker at once'**
+  String get speakerOutputHint;
+
+  /// No description provided for @speakerSettingsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your choice is saved and plays every meeting, the one in progress too.'**
+  String get speakerSettingsHint;
+
+  /// No description provided for @speakerEchoHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Talk: you should hear yourself from the chosen speaker. Headphones keep it from echoing.'**
+  String get speakerEchoHint;
+
+  /// No description provided for @speakerEchoStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Listen to myself'**
+  String get speakerEchoStart;
+
+  /// No description provided for @speakerSelectFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not switch to this speaker.'**
+  String get speakerSelectFailed;
 }
 
 class _AppLocalizationsDelegate

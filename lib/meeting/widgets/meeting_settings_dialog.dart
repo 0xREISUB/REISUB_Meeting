@@ -2,10 +2,17 @@ import 'package:material_ui/material_ui.dart';
 import 'package:v_meeting/l10n/app_localizations.dart';
 import 'package:v_meeting/l10n/localized_error.dart';
 
-/// Microphone and camera tests during a meeting.
+/// Microphone, camera and speaker choices during a meeting.
 class AudioVideoSettingsDialog extends StatelessWidget {
-  const AudioVideoSettingsDialog({super.key, this.onDeviceTest});
+  const AudioVideoSettingsDialog({
+    super.key,
+    this.onDeviceTest,
+    this.onChooseSpeaker,
+  });
   final Future<void> Function(bool camera)? onDeviceTest;
+
+  /// Opens the speaker choice; null where the system chooses.
+  final VoidCallback? onChooseSpeaker;
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +41,16 @@ class AudioVideoSettingsDialog extends StatelessWidget {
                 trailing: const Icon(Icons.chevron_right),
                 onTap: onDeviceTest == null ? null : () => onDeviceTest!(true),
               ),
+              if (onChooseSpeaker != null)
+                ListTile(
+                  key: const ValueKey('meeting-speaker'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(Icons.volume_up_rounded),
+                  title: Text(l10n.speakerSelectionTest),
+                  subtitle: Text(l10n.speakerOutputHint),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: onChooseSpeaker,
+                ),
             ],
           ),
         ),

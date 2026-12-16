@@ -31,6 +31,8 @@ import 'package:v_meeting/meeting/widgets/permissions_dialog.dart';
 import 'package:v_meeting/settings/meeting_preferences.dart';
 import 'package:v_meeting/meeting/widgets/screen_source_picker.dart';
 import 'package:v_meeting/settings/device_test_screen.dart';
+import 'package:v_meeting/settings/speaker_output.dart';
+import 'package:v_meeting/settings/speaker_test_screen.dart';
 import 'package:v_meeting/settings/media_privacy.dart';
 import 'package:v_meeting/widgets/glass.dart';
 import 'package:v_meeting/meeting/widgets/meeting_dialog.dart';
@@ -497,8 +499,10 @@ class _MeetingScreenState extends ConsumerState<MeetingScreen>
   void _openAudioVideoSettings() {
     showMeetingDialog<void>(
       context: context,
-      builder: (_) =>
-          AudioVideoSettingsDialog(onDeviceTest: _openMeetingDeviceTest),
+      builder: (_) => AudioVideoSettingsDialog(
+        onDeviceTest: _openMeetingDeviceTest,
+        onChooseSpeaker: SpeakerOutput.supported ? _openSpeakerChoice : null,
+      ),
     );
   }
 
@@ -513,6 +517,21 @@ class _MeetingScreenState extends ConsumerState<MeetingScreen>
         onNotifyArrivalsChanged: (on) => ref
             .read(meetingPreferencesProvider.notifier)
             .change(notifyArrivals: on),
+      ),
+    );
+  }
+
+  /// The speaker changes for the meeting in progress at once.
+  void _openSpeakerChoice() {
+    unawaited(
+      showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (context) => SizedBox(
+          height: MediaQuery.sizeOf(context).height * 0.9,
+          child: const SpeakerTestScreen(inMeeting: true),
+        ),
       ),
     );
   }

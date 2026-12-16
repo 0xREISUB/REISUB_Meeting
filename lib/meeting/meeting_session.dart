@@ -96,7 +96,14 @@ class MeetingSession extends ChangeNotifier {
       ..on<DataReceivedEvent>(_onAnnotationData)
       ..on<ParticipantConnectedEvent>(
         (event) => annotations.sendStateTo(event.participant.identity),
-      );
+      )
+      // Sound that starts playing goes to the system's speaker again: back
+      // to the chosen one.
+      ..on<TrackSubscribedEvent>((event) {
+        if (event.track is RemoteAudioTrack) {
+          unawaited(platform.applySpeakerChoice());
+        }
+      });
     entryGate = MeetingEntryGate(
       enabled: showEntryGate && credentials != null,
       connection: connection,

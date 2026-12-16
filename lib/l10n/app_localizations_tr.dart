@@ -1367,4 +1367,31 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get turnCameraOff => 'Kamerayı kapat';
+
+  @override
+  String get speakerName => 'Hoparlör';
+
+  @override
+  String get speakerSelectionHint => 'Toplantının sesinin çıkacağı cihazı seç';
+
+  @override
+  String get speakerSelectionTest => 'Hoparlör seçimi';
+
+  @override
+  String get speakerOutputHint =>
+      'Diğerlerinin sesi hemen seçtiğin hoparlöre geçer';
+
+  @override
+  String get speakerSettingsHint =>
+      'Seçimin kaydedilir; süren toplantı dahil her toplantıda ses buradan çıkar.';
+
+  @override
+  String get speakerEchoHint =>
+      'Konuş: seçtiğin hoparlörden kendi sesini duymalısın. Yankı yapmaması için kulaklık daha iyi.';
+
+  @override
+  String get speakerEchoStart => 'Kendimi dinle';
+
+  @override
+  String get speakerSelectFailed => 'Bu hoparlöre geçilemedi.';
 }

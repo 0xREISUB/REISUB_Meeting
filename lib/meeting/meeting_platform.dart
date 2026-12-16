@@ -5,6 +5,7 @@ import 'package:flutter_webrtc/flutter_webrtc.dart' as rtc;
 import 'package:livekit_client/livekit_client.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:v_meeting/meeting/web_wake_lock.dart';
+import 'package:v_meeting/settings/speaker_output.dart';
 
 /// Creates the LiveKit room for a meeting. Tests override this with a fake.
 final meetingRoomFactoryProvider = Provider<Room Function()>(
@@ -201,6 +202,9 @@ class MeetingPlatform {
 
   /// Android: keeps the app, its microphone and the meeting's audio running
   /// while it is in the background, with an ongoing notification.
+  /// Plays the meeting through the speaker chosen in the settings.
+  Future<void> applySpeakerChoice() => SpeakerOutput().applySaved();
+
   Future<void> startMeetingService(NotificationText text) async {
     if (!_isAndroid) return;
     await _quietly(

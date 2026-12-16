@@ -15,6 +15,8 @@ import 'package:v_meeting/settings/language_screen.dart';
 import 'package:v_meeting/settings/server_terms_screen.dart';
 
 import 'device_test_screen.dart';
+import 'speaker_output.dart';
+import 'speaker_test_screen.dart';
 import 'meeting_preferences.dart';
 
 import 'package:v_meeting/widgets/glass.dart';
@@ -346,12 +348,19 @@ class _SettingsViewState extends ConsumerState<SettingsView> {
               ),
             ),
 
-            ListTile(
-              leading: const Icon(Icons.volume_up),
-              title: Text(l10n.testSpeaker),
-              trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-              onTap: () {},
-            ),
+            if (SpeakerOutput.supported)
+              ListTile(
+                key: const ValueKey('settings-speaker'),
+                leading: const Icon(Icons.volume_up),
+                title: Text(l10n.testSpeaker),
+                subtitle: Text(l10n.speakerSelectionHint),
+                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                onTap: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const SpeakerTestScreen(),
+                  ),
+                ),
+              ),
           ],
         ),
 

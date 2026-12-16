@@ -526,5 +526,13 @@
   "computerAudioUnavailable": "Bilgisayar sesi yakalanamadı",
   "muteMicrophone": "Mikrofonu kapat",
   "turnCameraOn": "Kamerayı aç",
-  "turnCameraOff": "Kamerayı kapat"
+  "turnCameraOff": "Kamerayı kapat",
+  "speakerName": "Hoparlör",
+  "speakerSelectionHint": "Toplantının sesinin çıkacağı cihazı seç",
+  "speakerSelectionTest": "Hoparlör seçimi",
+  "speakerOutputHint": "Diğerlerinin sesi hemen seçtiğin hoparlöre geçer",
+  "speakerSettingsHint": "Seçimin kaydedilir; süren toplantı dahil her toplantıda ses buradan çıkar.",
+  "speakerEchoHint": "Konuş: seçtiğin hoparlörden kendi sesini duymalısın. Yankı yapmaması için kulaklık daha iyi.",
+  "speakerEchoStart": "Kendimi dinle",
+  "speakerSelectFailed": "Bu hoparlöre geçilemedi."
 }
