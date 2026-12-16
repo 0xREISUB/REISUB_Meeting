@@ -88,7 +88,7 @@ messages reach the phone even when the app is closed, through Firebase.
 
 ### Public server
 
-A public REISUB Meeting server is open to everyone until **8 December 2026**.
+A public REISUB Meeting server is open to everyone until **8 January 2027**.
 
 The web app runs at [https://meeting.reisub.xyz](https://meeting.reisub.xyz) and
 needs no installation or server setup: open it in a browser and create or join
@@ -206,7 +206,7 @@ mesajlar uygulama kapalıyken de Firebase üzerinden telefona ulaşır.
 
 ### Herkese açık sunucu
 
-REISUB Meeting sunucusu **8 Aralık 2026** tarihine kadar herkesin kullanımına
+REISUB Meeting sunucusu **8 Ocak 2027** tarihine kadar herkesin kullanımına
 açıktır.
 
 Web uygulaması [https://meeting.reisub.xyz](https://meeting.reisub.xyz)
