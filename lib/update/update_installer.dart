@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ffi' show Abi;
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
@@ -56,21 +55,22 @@ class UpdateTarget {
 
   static UpdateTarget current() {
     if (kIsWeb) return const UpdateTarget(UpdateKind.page);
-    final abi = Abi.current();
+    // The processor, as Dart names it: `on "linux_x64"`, `on "android_arm64"`.
+    // (dart:ffi's Abi says the same, but the web build cannot import it.)
+    final platform = Platform.version;
     if (Platform.isLinux) {
       if (Platform.resolvedExecutable != linuxPackagedExecutable) {
         return const UpdateTarget(UpdateKind.page);
       }
-      final arch = switch (abi) {
-        Abi.linuxArm64 => 'arm64',
-        _ => 'amd64',
-      };
+      final arch = platform.contains('linux_arm64') ? 'arm64' : 'amd64';
       return UpdateTarget(UpdateKind.linuxPackage, '_$arch.deb');
     }
     if (Platform.isAndroid) {
       return UpdateTarget(
         UpdateKind.androidPackage,
-        abi == Abi.androidX64 ? '_android-x86_64.apk' : '_android-arm.apk',
+        platform.contains('android_x64')
+            ? '_android-x86_64.apk'
+            : '_android-arm.apk',
       );
     }
     if (Platform.isWindows) {
